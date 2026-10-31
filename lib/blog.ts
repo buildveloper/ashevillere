@@ -202,40 +202,40 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "buncombe-county-2026-property-tax-bill",
     title:
-      "Your 2026 Buncombe County property tax bill: what the 2021 values mean, and the dates that matter",
+      "Buncombe property taxes: your 2026 bill uses 2021 values, appeals close Dec 31, interest starts Jan 6",
     category: "tax",
     date: "2026-10-30",
     excerpt:
-      "Buncombe County’s 2026 bills are built on 2021 values, not the reappraisal that’s on hold until 2027. Here are the rates, the dates, and what to confirm.",
+      "Buncombe County’s 2026 bills use 2021 values, not the reappraisal on hold until 2027. Here are the rates, the dates, the appeal deadline, and where to get help.",
     disclaimer:
       "Disclaimer: this explainer is informational, not tax advice, and not a substitute for an official bill, assessment, or professional advice. Rates and deadlines can change — verify with the Buncombe County Tax Department and the cited official sources before making decisions about a property.",
     sections: [
       {
         heading: "The short version",
         body: [
-          "Buncombe County’s 2026 property tax bills are calculated on the county’s 2021 assessed values. The county rate is 61.54 cents per $100 of assessed value, applied to those older values.",
-          "The 2026 reappraisal is in a moratorium until January 1, 2027 under Session Law 2026-8. That is why the 2026 bill uses 2021 values: the reappraised values take effect in 2027.",
-          "So the value that decides this year’s bill is the 2021 value on the record — not the reappraised value.",
+          "Buncombe County’s 2026 property tax bills are calculated on the county’s 2021 assessed values. The county rate is 61.54 cents per $100 of assessed value.",
+          "A new state law — Session Law 2026-8 — put the 2026 reappraisal on hold until January 1, 2027. Reappraised values take effect in 2027, so the value that decides this year’s bill is the 2021 value on the record — not the reappraised value you received in the mail earlier this year.",
         ],
       },
       {
-        heading: "Why the 2021 values still decide the 2026 bill",
+        heading: "If you already appealed, your appeal is still on file",
         body: [
-          "The 2026 reappraisal is in a moratorium until January 1, 2027 under Session Law 2026-8. While that moratorium holds, 2026 bills are issued on the 2021 values.",
-          "Appeals already filed on 2026 values stay on hold. They apply once those values take effect in 2027 — they do not change the 2026 bill.",
+          "Appeals already filed on 2026 reappraisal values are not canceled. They are on hold, county staff continues to review pending appeals, and the outcome will apply once reappraised values take effect in 2027. The county says owners will receive a notice in the mail in early 2027. A pending appeal does not change the 2026 bill.",
+          "The deadline to appeal the value used on the current bill is December 31, 2026, per the county’s August 20, 2026 release.",
         ],
       },
       {
         heading: "A lower reappraised value doesn’t guarantee a lower bill",
         body: [
-          "A bill can rise even when the value it is built on is lower than the reappraised value. According to the county’s Tax Department, whether it does depends on each jurisdiction’s rates.",
-          "Buncombe County’s 61.54-cent rate is the county’s share. City, school, fire district, and downtown district rates apply where they apply — and they are set separately from the county rate.",
+          "A bill can rise even when the reappraised value is lower than the 2021 value it replaces. The county’s Tax Department says whether it does depends on the rates each jurisdiction sets.",
+          "Buncombe County’s 61.54-cent rate is only the county’s share. City, school, fire district, and downtown district rates are set separately and apply where they apply.",
         ],
       },
       {
         heading: "The rates, and where they come from",
         body: [
           "The county rate is 61.54 cents per $100 of assessed value, applied to 2021 values, per the Buncombe County Tax Department.",
+          "Other towns in Buncombe County set their own rates. Those rates are not listed here and are not included in the figures above. Confirm the rate and the bill that apply to a specific property with the Buncombe County Tax Department.",
           "Local news reported these additional rates in July 2026 — as reported July 2026; may have changed; confirm with your jurisdiction.",
         ],
         bullets: [
@@ -256,21 +256,19 @@ export const BLOG_POSTS: BlogPost[] = [
           "December 31, 2026 — deadline to appeal the values used for the current bill.",
           "January 1, 2027 — the reappraisal moratorium ends under Session Law 2026-8; reappraised values take effect in 2027.",
           "January 5, 2027 — payments received or postmarked by this date avoid interest.",
-          "January 6, 2027 — interest begins to accrue.",
-        ],
-      },
-      {
-        heading: "Other towns set their own rates",
-        body: [
-          "Other towns in Buncombe County set their own rates. Those rates are not listed here and are not included in the figures above.",
-          "Confirm the rate and the bill that apply to a specific property with the Buncombe County Tax Department.",
+          "January 6, 2027 — interest begins to accrue; bills become delinquent and collection actions may begin.",
         ],
       },
       {
         heading: "Find and pay your bill",
         body: [
           "Buncombe County’s tax portal is tax.buncombenc.gov. Owners can find and pay their bill there.",
-          "This explainer does not calculate an individual bill or estimate what anyone owes.",
+          "The county’s Tax Collections team is also running community tax help desks at library branches through November. Staff can help with paying online, payment arrangements, important deadlines, and reading a bill, and can point owners toward valuation, reappraisal, and tax relief questions. The county’s announcement lists the full schedule and addresses; confirm with the county before attending. The November stops are:",
+        ],
+        bullets: [
+          "East Asheville Library — Nov. 3–5, 10 a.m.–noon, 3 Avon Rd.",
+          "Enka-Candler Library — Nov. 10 and 12, 10 a.m.–noon, 1404 Sand Hill Rd.",
+          "Skyland/South Buncombe Library — Nov. 17–19, 10 a.m.–noon, 260 Overlook Rd.",
         ],
       },
       {
@@ -278,6 +276,7 @@ export const BLOG_POSTS: BlogPost[] = [
         body: [
           "It won’t predict 2027 values or 2027 rates. The reappraisal takes effect in 2027, and those figures are not part of this post.",
           "It won’t list every rate. Towns set their own, and rates reported in July 2026 may have since changed.",
+          "It won’t calculate an individual bill or estimate what anyone owes.",
           "This is informational, not tax advice. Confirm anything that affects a bill with the Buncombe County Tax Department and the official sources cited below.",
         ],
       },
@@ -289,18 +288,26 @@ export const BLOG_POSTS: BlogPost[] = [
         lastUpdated: "As of October 2026",
       },
       {
-        label: "Buncombe County newsflash — 2026 tax bill notice",
+        label:
+          "Buncombe County newsflash — What new state laws mean for your property tax values",
         url: "https://www.buncombenc.gov/m/newsflash/Home/Detail/1102",
-        lastUpdated: "As of October 2026",
+        lastUpdated: "Posted August 14, 2026",
+      },
+      {
+        label:
+          "Buncombe County newsflash — 2026 tax bills in the mail (August 20, 2026)",
+        url: "https://www.buncombenc.gov/m/newsflash/Home/Detail/1107",
+        lastUpdated: "Posted August 20, 2026",
+      },
+      {
+        label:
+          "Buncombe County newsflash — Tax Collections offers community help desk at your local library",
+        url: "https://www.buncombenc.gov/m/newsflash/Home/Detail/1179",
+        lastUpdated: "Posted October 7, 2026",
       },
       {
         label: "Buncombe County — MyValueBC 2026 reappraisal",
         url: "https://www.buncombenc.gov/588/MyValueBC-2026-Reappraisal",
-        lastUpdated: "As of October 2026",
-      },
-      {
-        label: "Buncombe County news releases (August 20, 2026 release)",
-        url: "https://www.buncombenc.gov/m/newsflash?cat=31",
         lastUpdated: "As of October 2026",
       },
       {
