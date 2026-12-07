@@ -23,6 +23,19 @@ export const users = sqliteTable("user", {
   email: text("email").notNull().unique(),
   emailVerified: integer("emailVerified", { mode: "timestamp" }),
   image: text("image"),
+  /**
+   * bcrypt hash of the admin password. Null for magic-link-only accounts,
+   * which is the default state — a password exists only because the operator
+   * set one with scripts/set-admin-password.mjs.
+   *
+   * Never logged, never serialized into a session, never returned by any
+   * route. Selecting this column is limited to auth.ts.
+   */
+  passwordHash: text("password_hash"),
+  /** Consecutive failed sign-in attempts. Reset to 0 on success. */
+  failedAttempts: integer("failed_attempts").notNull().default(0),
+  /** Time before which sign-in is refused. Null means not locked. */
+  lockedUntil: integer("locked_until", { mode: "timestamp" }),
 });
 
 export const accounts = sqliteTable("account", {
@@ -271,6 +284,33 @@ export const newsletterSubscribers = sqliteTable(
     zip: text("zip"),
   },
   (t) => [index("newsletter_confirmed_idx").on(t.confirmedAt)]
+);
+
+/* ------------------------------------------------------------------ */
+/* Auth rate limiting                                                  */
+/* ------------------------------------------------------------------ */
+/*
+ * One row per auth attempt, used to enforce a durable sliding window.
+ *
+ * The in-memory limiter this replaces never worked: the module was
+ * re-instantiated per request in dev and per instance on serverless, so the
+ * counter always read zero. This table is the persistence that makes the limit
+ * real.
+ *
+ * `key` is a salted hash of the client IP, never the address itself. Rows are
+ * pruned opportunistically after each window.
+ */
+export const authRateLimits = sqliteTable(
+  "auth_rate_limits",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    key: text("key").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (t) => [
+    index("auth_rate_key_created_idx").on(t.key, t.createdAt),
+    index("auth_rate_created_idx").on(t.createdAt),
+  ]
 );
 
 /* ------------------------------------------------------------------ */

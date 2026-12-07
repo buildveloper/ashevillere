@@ -207,6 +207,30 @@
     "forSale": "AshevilleRE está disponible para adquisición por parte de una correduría local o un grupo hotelero.",
     "rights": "Condado de Buncombe, NC · Creado con datos públicos gratuitos"
   },
+  "auth": {
+    "eyebrow": "Administración de AshevilleRE",
+    "headingPassword": "Iniciar sesión.",
+    "headingLink": "Envíame un enlace de acceso.",
+    "headingSent": "Revisa tu correo.",
+    "bodyPassword": "Solo para administración. La consulta de direcciones gratuita no requiere cuenta.",
+    "bodyLink": "Te enviaremos un enlace de acceso de un solo uso. Sin contraseña.",
+    "bodySent": "Si esa dirección está en la lista de administración, el enlace va en camino. Si no lo está, no ocurre nada.",
+    "emailLabel": "Correo electrónico",
+    "passwordLabel": "Contraseña",
+    "submitPassword": "Iniciar sesión",
+    "submitting": "Iniciando…",
+    "submitLink": "Enviarme un enlace",
+    "sending": "Enviando…",
+    "usePassword": "Iniciar sesión con contraseña",
+    "useLink": "Enviarme un enlace de acceso",
+    "errorMismatch": "Ese correo y esa contraseña no coinciden.",
+    "errorLocked": "Demasiados intentos. Inténtalo de nuevo en 15 minutos.",
+    "errorRateLimit": "Demasiados intentos. Espera un minuto e inténtalo otra vez.",
+    "errorGeneric": "No se pudo iniciar sesión ahora. Inténtalo en un momento.",
+    "errorEmail": "Introduce un correo electrónico válido.",
+    "errorPassword": "Introduce tu contraseña.",
+    "noSignup": "No hay registro. El acceso está limitado a la cuenta del operador."
+  },
   "language": {
     "notice": "Esta página está escrita en inglés. La consulta de direcciones y la navegación principal están disponibles en español.",
     "switched": "Idioma cambiado"

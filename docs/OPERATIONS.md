@@ -149,6 +149,39 @@ Keep `{subid}` in the template if the vendor supports it — that is how a conve
 
 Set `ADMIN_EMAILS` in the environment (comma-separated) and redeploy. There is no role table to migrate, which is deliberate.
 
+### Set or reset the admin password
+
+```bash
+pnpm admin:set-password
+```
+
+- Reads the email from the first entry in `ADMIN_EMAILS`.
+- Reads the password from stdin, hidden, never from an argument (which would land in shell history).
+- Creates the user row if it does not exist, since the allowlist is configuration rather than data.
+- Clears any lockout.
+- Prints only the target address and which database it wrote to.
+
+**This is the only reset flow.** There is no set-password web endpoint, because one would be an attack surface for the single credential that guards every lead and every export. Forgotten password = re-run the script.
+
+**There is no signup page.** Access is limited to the allowlist. `/login` accepts a password (primary) or a magic link (fallback).
+
+### Sign-in security model
+
+| Control | Where | Notes |
+|---|---|---|
+| Email + password | `auth.ts` credentials provider | bcrypt cost 12, 12-character minimum |
+| Magic link | `auth.ts` Resend provider | Fallback and recovery path |
+| Per-account lockout | `lib/password.ts` + `user.locked_until` | 5 failures → 15 minutes, in the database |
+| Per-IP HTTP limit | `app/api/auth/[...nextauth]/route.ts` | 10 magic-link sends or 20 password attempts per minute |
+| Allowlist | `ADMIN_EMAILS` | A valid password for a non-allowlisted email grants nothing |
+
+Two things to know before changing any of this:
+
+1. **The rate limiter must stay in the route handler, not the proxy.** It lived in `proxy.ts` twice and never worked — the proxy runs on the edge runtime where `@libsql/client` cannot load, so the import fails silently.
+2. **Credentials requires JWT sessions.** Switching `session.strategy` to `"database"` silently breaks password sign-in.
+
+If you lose access entirely: run `pnpm admin:set-password`, then sign in. That same script clears a lockout.
+
 ### Export data
 
 Sign in at `/login` with an allowlisted address, then open `/admin/reports`.

@@ -5,82 +5,32 @@ import { decideLocale, spanishPathname } from "./lib/locale-detect";
 
 /**
  * Edge proxy (Next 16's replacement for the deprecated `middleware`
- * convention). Two responsibilities, composed in order:
+ * convention). Its only job now is locale routing.
  *
- *   1. Rate-limit magic-link sign-in POSTs — unchanged from before.
- *   2. Locale routing plus first-visit locale detection.
+ * ── Why rate limiting is NOT here ──────────────────────────────────────────
+ * It was, twice, and neither version worked:
  *
- * The detection policy lives in lib/locale-detect.ts so it is unit-testable
- * without the edge runtime. Read that file for why each guard exists; the
- * short version is that an explicit cookie or an English-first header must
- * never be overridden, and crawlers must never be geo-redirected or the
- * Spanish tree becomes undiscoverable.
+ *   1. As an in-memory Map. The module is re-instantiated per request in dev
+ *      and per instance on serverless, so the counter always read zero.
+ *   2. Against the database. The proxy runs in the edge runtime, which cannot
+ *      load @libsql/client — the import failed silently and the fail-open
+ *      catch let every request through.
+ *
+ * The limiter now lives in lib/auth-rate-limit.ts and is called from the
+ * Node-runtime auth route handler, where the database client works. This file
+ * is stripped back to locale routing so it has no database dependency at all.
  */
 
 const LOCALE_COOKIE = "NEXT_LOCALE";
-
-/* ------------------------------------------------------------------ */
-/* 1. Sign-in rate limit (pre-existing behavior)                        */
-/* ------------------------------------------------------------------ */
-
-const WINDOW_MS = 60_000;
-const SIGNIN_LIMIT = 10;
-const hits = new Map<string, number[]>();
-
-function rateLimited(key: string): { limited: boolean; retryAfter: number } {
-  const now = Date.now();
-  let list = hits.get(key);
-  if (list) {
-    list = list.filter((t) => now - t < WINDOW_MS);
-    if (list.length === 0) {
-      hits.delete(key);
-      list = undefined;
-    }
-  }
-  if (!list) {
-    list = [];
-    hits.set(key, list);
-  }
-  if (list.length >= SIGNIN_LIMIT) {
-    const oldest = list[0];
-    return {
-      limited: true,
-      retryAfter: Math.max(1, Math.ceil((oldest + WINDOW_MS - now) / 1000)),
-    };
-  }
-  list.push(now);
-  return { limited: false, retryAfter: 0 };
-}
-
-/* ------------------------------------------------------------------ */
-/* 2. Locale routing + detection                                        */
-/* ------------------------------------------------------------------ */
 
 const handleI18nRouting = createMiddleware(routing);
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  // ── Sign-in rate limit ─────────────────────────────────────────────
-  if (req.method === "POST" && pathname.startsWith("/api/auth/signin")) {
-    const ip =
-      req.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
-      req.headers.get("x-real-ip") ||
-      "unknown";
-    const { limited, retryAfter } = rateLimited(`signin:${ip}`);
-
-    if (limited) {
-      return new NextResponse(
-        JSON.stringify({ error: "Too many sign-in attempts — try again shortly." }),
-        {
-          status: 429,
-          headers: {
-            "Content-Type": "application/json",
-            "Retry-After": String(retryAfter),
-          },
-        }
-      );
-    }
+  // Auth endpoints are passed straight through: they are handled by the Node
+  // route handler, which does its own rate limiting before doing any work.
+  if (pathname.startsWith("/api/")) {
     return NextResponse.next();
   }
 
@@ -115,7 +65,6 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  // Page routes only: skip API, Next internals, Vercel internals, the affiliate
-  // redirect endpoint, and anything with a file extension.
+  // Page routes only. /api is excluded here and relies on per-route limiting.
   matcher: ["/((?!api|_next|_vercel|go|.*\\..*).*)"],
 };

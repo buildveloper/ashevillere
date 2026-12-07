@@ -207,6 +207,30 @@
     "forSale": "AshevilleRE is available for acquisition by a local brokerage or hospitality group.",
     "rights": "Buncombe County, NC · Built on free public data"
   },
+  "auth": {
+    "eyebrow": "AshevilleRE admin",
+    "headingPassword": "Sign in.",
+    "headingLink": "Email me a sign-in link.",
+    "headingSent": "Check your inbox.",
+    "bodyPassword": "Admin access only. The free address lookup needs no account.",
+    "bodyLink": "We'll email you a one-time sign-in link. No password needed.",
+    "bodySent": "If that address is on the admin allowlist, a link is on its way. If it isn't, nothing happens.",
+    "emailLabel": "Email address",
+    "passwordLabel": "Password",
+    "submitPassword": "Sign in",
+    "submitting": "Signing in…",
+    "submitLink": "Email me a link",
+    "sending": "Sending…",
+    "usePassword": "Sign in with a password instead",
+    "useLink": "Email me a sign-in link instead",
+    "errorMismatch": "That email and password don't match.",
+    "errorLocked": "Too many attempts. Try again in 15 minutes.",
+    "errorRateLimit": "Too many attempts. Wait a minute and try again.",
+    "errorGeneric": "Couldn't sign in right now — try again in a moment.",
+    "errorEmail": "Enter a valid email address.",
+    "errorPassword": "Enter your password.",
+    "noSignup": "There is no sign-up. Access is limited to the operator account."
+  },
   "language": {
     "notice": "This page is written in English. The address lookup and core navigation are available in Spanish.",
     "switched": "Language switched"
