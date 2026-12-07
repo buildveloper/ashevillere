@@ -33,6 +33,9 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# local commit-message scratch files
+.commitmsg
+
 # vercel
 .vercel
 
@@ -46,3 +49,6 @@ next-env.d.ts
 .vercel
 .env*
 scripts/db/ 
+
+# local dev server logs
+dev.log

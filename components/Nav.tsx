@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import ThemeToggle from "./ThemeToggle";
 import LogoMark from "./LogoMark";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 /**
  * Sticky glass nav: contour mark, section links, theme toggle.
@@ -12,6 +13,7 @@ import LogoMark from "./LogoMark";
  */
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -42,38 +44,33 @@ export default function Nav() {
 
         <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
           <Link
-            href="/#how-it-works"
+            href="/neighborhoods"
             className="text-sm text-secondary transition-colors hover:text-ink"
           >
-            How it works
+            Neighborhoods
           </Link>
           <Link
-            href="/#data-sources"
+            href="/guides"
             className="text-sm text-secondary transition-colors hover:text-ink"
           >
-            Data sources
+            Guides
+          </Link>
+          <Link
+            href="/directory"
+            className="text-sm text-secondary transition-colors hover:text-ink"
+          >
+            Directory
           </Link>
           <Link
             href="/blog"
             className="text-sm text-secondary transition-colors hover:text-ink"
           >
-            Blog
-          </Link>
-          <Link
-            href="/pro"
-            className="text-sm text-secondary transition-colors hover:text-ink"
-          >
-            Pro
-          </Link>
-          <Link
-            href="/pro/dashboard"
-            className="text-sm text-secondary transition-colors hover:text-ink"
-          >
-            Dashboard
+            Field notes
           </Link>
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher />
           <ThemeToggle />
           <Link
             href="/#lookup"
@@ -81,8 +78,48 @@ export default function Nav() {
           >
             Look up an address
           </Link>
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            aria-label={open ? "Close menu" : "Open menu"}
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-ink md:hidden"
+          >
+            <span aria-hidden="true" className="font-mono text-sm">
+              {open ? "×" : "≡"}
+            </span>
+          </button>
         </div>
       </div>
+
+      {open && (
+        <nav
+          id="mobile-nav"
+          aria-label="Mobile"
+          className="border-t border-line bg-paper px-6 py-4 md:hidden"
+        >
+          <ul className="flex flex-col gap-3">
+            {[
+              ["/neighborhoods", "Neighborhoods"],
+              ["/guides", "Guides"],
+              ["/directory", "Directory"],
+              ["/blog", "Field notes"],
+              ["/#lookup", "Look up an address"],
+            ].map(([href, label]) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  onClick={() => setOpen(false)}
+                  className="block text-sm text-secondary transition-colors hover:text-ink"
+                >
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </header>
   );
 }

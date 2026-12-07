@@ -1,69 +1,121 @@
 import { describe, expect, it } from "vitest";
-import { activeSponsors, isTierActive, type SponsorRow } from "./sponsors";
+import {
+  activeSponsors,
+  bookedRevenueCents,
+  expiringSoon,
+  groupByTier,
+  isTierActive,
+  type SponsorRow,
+} from "./sponsors";
 
-const ROWS: SponsorRow[] = [
-  {
-    id: "a",
-    name: "Alpha Realty",
-    tier: "featured",
-    tagline: "Local agents",
-    url: "https://example.com/alpha",
-    activeFrom: "2026-08-01",
-    activeTo: "2026-08-31",
-  },
-  {
-    id: "b",
-    name: "Beta Lending",
-    tier: "spotlight",
-    tagline: "Mortgages",
-    url: "https://example.com/beta",
-    activeFrom: "2026-08-10",
-    activeTo: "2026-08-20",
-  },
-  {
-    id: "c",
-    name: "Gamma Title",
+const NOW = new Date("2026-12-07T12:00:00Z");
+
+function row(over: Partial<SponsorRow> = {}): SponsorRow {
+  return {
+    id: "s1",
+    name: "Blue Ridge Inspections",
     tier: "directory",
-    tagline: null,
-    url: null,
-    activeFrom: "2026-09-01",
-    activeTo: "2026-09-30",
-  },
-  {
-    id: "d",
-    name: "Delta Insurance",
-    tier: "featured",
-    activeFrom: "2026-08-01",
-    activeTo: "2026-08-31",
-  },
-];
+    activeFrom: "2026-12-01",
+    activeTo: "2026-12-31",
+    priceCents: 25_000,
+    ...over,
+  };
+}
 
 describe("activeSponsors", () => {
-  it("includes only sponsors whose window covers the reference date", () => {
-    const active = activeSponsors(ROWS, new Date("2026-08-15T12:00:00Z"));
-    expect(active.map((s) => s.id)).toEqual(["b", "a", "d"]);
+  it("keeps a placement whose window includes today (inclusive on both ends)", () => {
+    expect(activeSponsors([row()], NOW)).toHaveLength(1);
+    expect(
+      activeSponsors([row({ activeFrom: "2026-12-07", activeTo: "2026-12-07" })], NOW)
+    ).toHaveLength(1);
   });
 
-  it("sorts spotlight above featured above directory, then by name", () => {
-    const active = activeSponsors(ROWS, new Date("2026-08-15T12:00:00Z"));
-    expect(active[0].id).toBe("b"); // spotlight
-    expect(active[1].id).toBe("a"); // featured, alphabetical
-    expect(active[2].id).toBe("d"); // featured, alphabetical
+  it("drops placements before and after their window", () => {
+    expect(
+      activeSponsors([row({ activeFrom: "2026-11-01", activeTo: "2026-12-06" })], NOW)
+    ).toHaveLength(0);
+    expect(
+      activeSponsors([row({ activeFrom: "2026-12-08", activeTo: "2026-12-31" })], NOW)
+    ).toHaveLength(0);
   });
 
-  it("returns nothing outside every window", () => {
-    expect(activeSponsors(ROWS, new Date("2026-12-01T12:00:00Z"))).toEqual([]);
+  it("orders spotlight before featured before directory", () => {
+    const rows = [
+      row({ id: "d", name: "A Directory", tier: "directory" }),
+      row({ id: "f", name: "Z Featured", tier: "featured" }),
+      row({ id: "s", name: "M Spotlight", tier: "spotlight" }),
+    ];
+    expect(activeSponsors(rows, NOW).map((s) => s.tier)).toEqual([
+      "spotlight",
+      "featured",
+      "directory",
+    ]);
   });
 
-  it("treats a same-day start/end as active", () => {
-    const row: SponsorRow = {
-      id: "x",
-      name: "X",
-      tier: "directory",
-      activeFrom: "2026-08-21",
-      activeTo: "2026-08-21",
-    };
-    expect(isTierActive(row, new Date("2026-08-21T00:00:00Z"))).toBe(true);
-    expect(isTierActive(row, new Date("2026-08-22T00:00:00Z"))).toBe(false);
+  it("breaks ties within a tier by name", () => {
+    const rows = [
+      row({ id: "b", name: "Beacon", tier: "featured" }),
+      row({ id: "a", name: "Anchor", tier: "featured" }),
+    ];
+    expect(activeSponsors(rows, NOW).map((s) => s.name)).toEqual([
+      "Anchor",
+      "Beacon",
+    ]);
+  });
+});
+
+describe("isTierActive", () => {
+  it("is true only inside the window", () => {
+    expect(isTierActive(row(), NOW)).toBe(true);
+    expect(isTierActive(row({ activeTo: "2026-12-06" }), NOW)).toBe(false);
+  });
+});
+
+describe("expiringSoon", () => {
+  it("returns placements ending inside the horizon, soonest first", () => {
+    const rows = [
+      row({ id: "later", activeTo: "2026-12-28" }),
+      row({ id: "soon", activeTo: "2026-12-10" }),
+      row({ id: "far", activeTo: "2027-06-01" }),
+      row({ id: "past", activeTo: "2026-12-01" }),
+    ];
+    expect(expiringSoon(rows, 30, NOW).map((s) => s.id)).toEqual([
+      "soon",
+      "later",
+    ]);
+  });
+});
+
+describe("bookedRevenueCents", () => {
+  it("sums only placements active in the window, and counts zero as zero", () => {
+    const rows = [
+      row({ id: "a", priceCents: 25_000 }),
+      row({ id: "b", priceCents: 50_000 }),
+      row({ id: "gone", priceCents: 99_000, activeTo: "2026-01-01" }),
+      row({ id: "unknown", priceCents: undefined }),
+    ];
+    expect(bookedRevenueCents(rows, NOW)).toBe(75_000);
+  });
+
+  it("never returns a negative revenue", () => {
+    expect(bookedRevenueCents([row({ priceCents: -5_000 })], NOW)).toBe(0);
+  });
+
+  it("is zero when nothing is active", () => {
+    expect(bookedRevenueCents([], NOW)).toBe(0);
+  });
+});
+
+describe("groupByTier", () => {
+  it("splits the three tiers and leaves no tier undefined", () => {
+    const grouped = groupByTier([
+      row({ id: "1", tier: "spotlight" }),
+      row({ id: "2", tier: "featured" }),
+      row({ id: "3", tier: "directory" }),
+      row({ id: "4", tier: "directory" }),
+    ]);
+    expect(grouped.spotlight.map((s) => s.id)).toEqual(["1"]);
+    expect(grouped.featured.map((s) => s.id)).toEqual(["2"]);
+    expect(grouped.directory.map((s) => s.id)).toEqual(["3", "4"]);
   });
 });

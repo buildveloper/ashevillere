@@ -1,15 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { submitLead, validateLead } from "@/lib/lead";
+import { buildLeadRow, notifyLead, validateLead } from "@/lib/lead";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { db } from "@/db";
+import { leads } from "@/db/schema";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Abuse floor: 5 lead submissions/min/IP — leads trigger real emails.
+// Abuse floor: 5 submissions/min/IP.
 const LIMIT = 5;
 
 export async function POST(req: NextRequest) {
-  const rl = rateLimit(`lead:${clientIp(req)}`, LIMIT);
+  const ip = clientIp(req);
+  const rl = rateLimit(`lead:${ip}`, LIMIT);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Too many submissions — try again in a minute." },
@@ -29,15 +32,25 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: v.error }, { status: 400 });
   }
 
-  const result = await submitLead(v.payload);
-  if (!result.ok) {
-    // Surface the relay's own message so failures are diagnosable —
-    // never claim a lead was captured when it wasn't.
-    console.error("[lead] submit failed:", result.detail);
+  // 1. Persist. This is the authoritative record and the thing that makes
+  //    revenue proof possible, so it happens before any network side effect.
+  const row = buildLeadRow(v.payload, { ip });
+  try {
+    await db.insert(leads).values(row);
+  } catch (err) {
+    console.error("[lead] insert failed:", err);
     return NextResponse.json(
-      { error: "Couldn’t submit right now — please try again in a moment." },
-      { status: 502 }
+      { error: "Couldn’t save that right now — please try again in a moment." },
+      { status: 503 }
     );
+  }
+
+  // 2. Notify, best-effort. A failed email is logged and swallowed: the lead
+  //    is already stored, and reporting failure would prompt a duplicate
+  //    submission that creates a second row.
+  const notified = await notifyLead(v.payload);
+  if (!notified.ok) {
+    console.error("[lead] notification failed (lead was saved):", notified.detail);
   }
 
   return NextResponse.json({ ok: true });
