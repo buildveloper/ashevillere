@@ -32,6 +32,7 @@ Note: this is a ground-up rebuild from an empty scaffold. The previous codebase 
 - Respect `prefers-reduced-motion` on every animation added, no exceptions.
 - **No compensation tied to a lead, referral, or transaction.** NC G.S. 93A-2(a) / 93A-6(a)(9) makes paying an unlicensed party for referring a client to a licensed broker illegal on both sides. Monetization is flat-fee placement only. Never add a price, value, or outcome field to a lead row.
 - **No fabricated data, ever.** If a source is unreachable, the UI says so and links to the official source. This applies to lookup panels, neighborhood price context, and admin analytics alike.
+- **No invented businesses, license numbers, or signals.** A directory listing asserts a real licensed entity exists; a commission disclosure asserts a real agreement. Both are gated in code (`providers.status`, `affiliate_programs.partnered`). Never ship a plausible-looking placeholder — an empty state is correct, a fake listing is not.
 - Never remove, disable, or architecturally replace a feature outside what the current prompt explicitly scopes — including something that appears broken or not worth the cost. If something seems like it should be cut or changed beyond scope, stop, report exactly what you found and why, and propose the change. Wait for it to be confirmed before acting on it. This applies even under `--yolo`/background mode — autonomy on execution within scope is not the same as authority to change scope.
 
 ## Commits

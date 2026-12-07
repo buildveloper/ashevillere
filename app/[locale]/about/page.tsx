@@ -77,7 +77,7 @@ export default async function AboutPage({
           How it is funded
         </h2>
         <p className="text-base leading-relaxed text-secondary">
-          Two mechanisms, both disclosed:
+          Two mechanisms are planned, and both are disclosed where they appear:
         </p>
         <ul className="space-y-2 text-base leading-relaxed text-secondary">
           <li className="flex gap-3">
@@ -92,13 +92,19 @@ export default async function AboutPage({
           <li className="flex gap-3">
             <span aria-hidden="true" className="text-contour">—</span>
             <span>
-              <strong className="text-ink">Affiliate links.</strong> Some
-              outbound links to insurance, mortgage, moving, and warranty
-              vendors earn a commission if you buy. The price you pay is
-              unchanged.
+              <strong className="text-ink">Affiliate links.</strong> Where an
+              affiliate agreement exists, a link to an insurance, mortgage, or
+              moving vendor can earn a commission, and the block says so. Today
+              no such agreement is in place, so no affiliate block renders.
             </span>
           </li>
         </ul>
+        <p className="text-base leading-relaxed text-secondary">
+          Neither is running yet. The directory has no listings and there are no
+          paid placements or affiliate links live, because both are factual
+          claims about real businesses that have not been verified. What is
+          running is the free address lookup, which is what the site is for.
+        </p>
         <p className="text-base leading-relaxed text-secondary">
           There is no compensation tied to a lead, a referral, or a transaction.
           North Carolina law (G.S. 93A-2(a) / 93A-6(a)(9)) prohibits an

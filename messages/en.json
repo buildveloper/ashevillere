@@ -40,8 +40,8 @@
     "leadHeading": "Want a local agent instead of a form?",
     "leadBody": "Tell us what you're looking for and we'll point you to a licensed local agent. No fee to you, no obligation.",
     "leadCta": "Get matched with a local agent",
-    "directoryHeading": "Local professionals.",
-    "directorySubhead": "Agents, inspectors, insurers, and movers who work this county. Paid placements are labeled.",
+    "directoryHeading": "A verified local directory.",
+    "directorySubhead": "Agents, inspectors, insurers, and movers — listed only once the business and any license number have been checked. Paid placements are labeled.",
     "faqHeading": "Common questions."
   },
   "lookup": {
@@ -98,7 +98,7 @@
     "amenitiesHeading": "Amenities",
     "schoolsHeading": "Schools",
     "walkabilityHeading": "Getting around",
-    "providersHeading": "Local professionals here",
+    "providersHeading": "Verified local professionals",
     "faqHeading": "Frequently asked",
     "relatedHeading": "Nearby areas",
     "checkAddress": "Check a specific address in this area",
@@ -113,8 +113,8 @@
   },
   "directory": {
     "eyebrow": "Directory",
-    "heading": "Local professionals.",
-    "subhead": "Independent agents, inspectors, insurers, and movers who work Buncombe County. Every paid placement is labeled.",
+    "heading": "A verified local directory.",
+    "subhead": "Independent agents, inspectors, insurers, and movers working in Buncombe County. Each listing is verified before it appears, and every paid placement is labeled.",
     "allCategories": "All categories",
     "featured": "Featured",
     "sponsored": "Sponsored",

@@ -80,7 +80,7 @@ Idempotent: it creates only the missing key/target combinations and never overwr
 
 ```bash
 pnpm db:migrate    # apply drizzle/*.sql to Turso (or local file if no TURSO_* set)
-pnpm db:seed       # load example providers + placements
+pnpm db:seed       # loads affiliate program inventory only; providers and placements are empty
 pnpm db:studio     # browse and edit rows
 pnpm db:generate   # generate a new migration from db/schema.ts (requires a TTY)
 ```
@@ -106,21 +106,38 @@ pnpm db:generate   # generate a new migration from db/schema.ts (requires a TTY)
 
 ### Activate a directory listing
 
-Seed data ships with `status = "pending"`, which never renders. To publish a listing:
+The directory ships **empty on purpose**. Listing a business is a factual claim about a real, licensed entity, so nothing appears until you have verified it.
 
-1. `pnpm db:studio`
-2. Open `providers`, find the row, set `status` to `active`
-3. Set `tier` to `featured` or `spotlight` and `featured_until` to the paid window's end date
-4. Confirm the NC license number is correct for any agent or inspector
+1. Confirm the business exists and that the contact details actually reach it.
+2. For agents, brokers, inspectors, and attorneys, look the license number up with the state board — **never transcribe a number you have not checked.**
+3. `pnpm db:studio` → `providers` → add the row with `status = "active"`.
+4. Set `tier` to `featured` or `spotlight` and `featured_until` to the paid window's end, or leave it `free`.
+
+Seeded placeholder listings were removed because they carried invented license numbers. There is no seed command that recreates them.
+
+### Enable an affiliate program
+
+Nothing renders, and `/go/[slug]` refuses to redirect, until a program has a **real agreement**. The `partnered` flag gates this.
+
+1. Join the vendor's affiliate program and obtain your tracking URL.
+2. `pnpm db:studio` → `affiliate_programs`.
+3. Set `url_template` to the real tracking URL (keep `{subid}` if the vendor supports it).
+4. Set `disclosure` to a sentence that is true — e.g. "We earn a commission if you buy through this link."
+5. Set `partnered = 1`.
+
+Until step 5, no block renders and no commission claim appears anywhere. That gate exists because the disclosure text asserts a material connection; showing it without an agreement would be a false statement to the reader.
 
 ### Add or change a placement
 
-1. `pnpm db:studio` → `sponsors`
-2. Set `active_from` / `active_to` (inclusive ISO dates) and `price_cents` (the flat fee)
-3. Set `tier` to `spotlight`, `featured`, or `directory`
-4. Optionally set `provider_id` to deep-link to a directory profile
+A placement row carries a booked fee that the admin reports as revenue, so only create one for a real agreement.
 
-The placement disappears from the site and from booked revenue the day `active_to` passes. Nothing needs to be turned off manually.
+1. `pnpm db:studio` → `sponsors`
+2. Set `active_from` / `active_to` (inclusive ISO dates) and `price_cents` (the actual agreed flat fee)
+3. Set `tier` to `spotlight`, `featured`, or `directory`
+4. Set `contact_name` and `contact_email` to the real counterparty
+5. Optionally set `provider_id` to deep-link to a directory profile
+
+The placement disappears from the site and from booked revenue the day `active_to` passes.
 
 ### Change an affiliate destination
 
@@ -185,13 +202,23 @@ These are not style preferences. Breaking them is a legal or editorial failure.
 
 2. **No fabricated data.** Every data panel shows the source and last-updated date, or says the source is unavailable. Neighborhood price context is qualitative with an explicit "not an appraisal" note. Admin analytics report zero, never a projection.
 
-3. **No MLS listings.** Displaying individual listings requires a LOTSAR data license this project does not have. Public records only.
+3. **No invented businesses, license numbers, or credentials.** A directory listing asserts that a real, licensed entity exists. Verified only — the seed ships empty for this reason.
 
-4. **Disclaimers are mandatory** on every flood/STR/recovery surface, every guide, and in the footer. See `docs/rebuild-spec.md`.
+4. **No commission claim without an agreement.** The `partnered` flag gates both the rendered affiliate block and the `/go` redirect. `lib/affiliates.test.ts` asserts that nothing ships partnered.
 
-5. **Affiliate and placement labels are mandatory.** `AffiliateBlock` always renders a visible label and `rel="sponsored nofollow noopener noreferrer"`.
+5. **No MLS listings.** Displaying individual listings requires a LOTSAR data license this project does not have. Public records only.
 
-6. **`prefers-reduced-motion` is respected** everywhere, including the map.
+6. **Disclaimers are mandatory** on every flood/STR/recovery surface, every guide, and in the footer. See `docs/rebuild-spec.md`.
+
+7. **`prefers-reduced-motion` is respected** everywhere, including the map.
+
+### Checking for regressions
+
+```bash
+node scripts/verify-honest.mjs     # against a running server
+```
+
+Asserts that no fabricated license number, placeholder contact detail, invented dollar figure, or unbacked commission claim appears on the public pages. Run it after any content or seed change.
 
 ---
 

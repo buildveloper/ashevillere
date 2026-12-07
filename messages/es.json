@@ -40,8 +40,8 @@
     "leadHeading": "¿Prefieres un agente local antes que un formulario?",
     "leadBody": "Cuéntanos qué buscas y te conectamos con un agente local con licencia. Sin costo para ti y sin compromiso.",
     "leadCta": "Que me conecten con un agente local",
-    "directoryHeading": "Profesionales locales.",
-    "directorySubhead": "Agentes, inspectores, aseguradoras y empresas de mudanza que trabajan en este condado. Los espacios pagados están identificados.",
+    "directoryHeading": "Un directorio local verificado.",
+    "directorySubhead": "Agentes, inspectores, aseguradoras y empresas de mudanza, incluidos solo cuando el negocio y su licencia han sido verificados. Los espacios pagados están identificados.",
     "faqHeading": "Preguntas frecuentes."
   },
   "lookup": {
@@ -98,7 +98,7 @@
     "amenitiesHeading": "Servicios",
     "schoolsHeading": "Escuelas",
     "walkabilityHeading": "Cómo moverse",
-    "providersHeading": "Profesionales locales de la zona",
+    "providersHeading": "Profesionales locales verificados",
     "faqHeading": "Preguntas frecuentes",
     "relatedHeading": "Zonas cercanas",
     "checkAddress": "Consultar una dirección concreta de esta zona",
@@ -113,8 +113,8 @@
   },
   "directory": {
     "eyebrow": "Directorio",
-    "heading": "Profesionales locales.",
-    "subhead": "Agentes, inspectores, aseguradoras y empresas de mudanza independientes que trabajan en el condado de Buncombe. Cada espacio pagado está identificado.",
+    "heading": "Un directorio local verificado.",
+    "subhead": "Agentes, inspectores, aseguradoras y empresas de mudanza independientes que trabajan en el condado de Buncombe. Cada listado se verifica antes de publicarse y cada espacio pagado está identificado.",
     "allCategories": "Todas las categorías",
     "featured": "Destacado",
     "sponsored": "Patrocinado",

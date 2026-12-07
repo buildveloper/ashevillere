@@ -98,7 +98,7 @@ export const NEIGHBORHOODS: Neighborhood[] = [
       "A small number of single-family houses on the periphery",
     ],
     priceContext: {
-      band: "The county's highest per-square-foot pricing, concentrated in condominiums",
+      band: "Among the county's highest per-square-foot pricing, concentrated in condominiums",
       drivers: [
         "Walkability and limited supply",
         "HOA dues that vary widely by building age and amenities",
@@ -154,7 +154,7 @@ export const NEIGHBORHOODS: Neighborhood[] = [
     lifestyle: [
       "Haywood Road's restaurants, breweries, and independent retail",
       "Carrier Park and the French Broad River greenway access",
-      "A strong block-level community identity — the West Asheville Neighborhood Association is active",
+      "A strong block-level community identity, with an active neighborhood association",
     ],
     homeTypes: [
       "1920s bungalows and foursquare houses",
@@ -211,7 +211,7 @@ export const NEIGHBORHOODS: Neighborhood[] = [
     summary:
       "Asheville's oldest intact residential district — a National Register historic neighborhood of Victorian and Arts-and-Crafts houses.",
     character: [
-      "Montford is the best-preserved nineteenth-century neighborhood in the county, and it is listed as a National Register historic district. The housing stock is large Victorian and Arts-and-Crafts houses on tree-canopied streets, many of them converted to professional offices along Montford Avenue.",
+      "Montford is one of the best-preserved nineteenth-century neighborhoods in the county, and it is listed as a National Register historic district. The housing stock is large Victorian and Arts-and-Crafts houses on tree-canopied streets, many of them converted to professional offices along Montford Avenue.",
       "Living here is a deliberate trade: you get the largest, most architecturally significant houses within walking distance of downtown, and in exchange you take on the maintenance obligations that come with 1890s construction and historic-district review.",
       "The neighborhood is quiet and residential in a way that downtown is not, but the walk into the city core is genuinely short — fifteen to twenty minutes on foot.",
     ],
@@ -352,7 +352,7 @@ export const NEIGHBORHOODS: Neighborhood[] = [
       "A limited number of newer custom builds on subdivided parcels",
     ],
     priceContext: {
-      band: "The highest single-family pricing in the county",
+      band: "Among the highest single-family pricing in the county",
       drivers: [
         "House size and lot size together",
         "Original architectural detail and its condition",
@@ -400,7 +400,7 @@ export const NEIGHBORHOODS: Neighborhood[] = [
       "The former industrial riverfront — working studios, warehouses, and a fast-changing residential edge.",
     character: [
       "The River Arts District runs along the French Broad just west of downtown, in what was the city's industrial corridor. The old warehouses and mills now hold working artist studios, galleries, and restaurants, and the greenway runs along the water through the middle of it.",
-      "Residential inventory is the smallest of any neighborhood on this list and the most recently built. What exists is largely new apartment and townhome construction on former industrial parcels, with a handful of live-work conversions.",
+      "Residential inventory is small here and skews new. What exists is largely recent apartment and townhome construction on former industrial parcels, with a handful of live-work conversions.",
       "This is the part of the county changing fastest. Buyers should expect construction noise, evolving streetscape, and a neighborhood identity that is still being decided.",
     ],
     lifestyle: [
@@ -837,7 +837,7 @@ export const NEIGHBORHOODS: Neighborhood[] = [
     summary:
       "A planned mixed-use development in South Asheville — town center retail with housing built around it.",
     character: [
-      "Biltmore Park is a planned development in South Asheville, built around a town center of shops and restaurants with residential neighborhoods arranged around it. It is the most recently built-out of the areas on this list.",
+      "Biltmore Park is a planned development in South Asheville, built around a town center of shops and restaurants with residential neighborhoods arranged around it. Most of it was built in the 2000s and later, making it the newest of the areas on this list.",
       "Housing is predominantly 2000s and later construction — townhomes, single-family houses in traditional styles, and apartments near the town center. Construction quality and amenities are more consistent here than in the older neighborhoods.",
       "The location is convenient for the South Asheville corridor, the airport, and the interstate, and less convenient for downtown.",
     ],

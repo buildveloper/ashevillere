@@ -31,9 +31,11 @@ export async function GET(
   const { slug } = await params;
   const placement = req.nextUrl.searchParams.get("p") ?? "unknown";
 
-  // Start from the shipped default so a missing database row still resolves.
+  // Start from the shipped defaults. A program only resolves when it is both
+  // enabled and backed by a real affiliate agreement — routing to a vendor
+  // without one would attach attribution that does not exist.
   let program: AffiliateProgram | undefined = DEFAULT_PROGRAMS.find(
-    (p) => p.slug === slug && p.active
+    (p) => p.slug === slug && p.active && p.partnered
   );
   let programId = slug;
 
@@ -46,7 +48,7 @@ export async function GET(
     const row = rows[0];
     if (row) {
       programId = row.id;
-      program = row.active
+      program = row.active && row.partnered
         ? {
             slug: row.slug,
             name: row.name,
@@ -55,11 +57,12 @@ export async function GET(
             disclosure: row.disclosure ?? undefined,
             priority: row.priority,
             active: row.active,
+            partnered: row.partnered,
           }
         : undefined;
     }
   } catch {
-    // Database unavailable — the shipped default still serves the redirect.
+    // Database unavailable — the shipped default still applies.
   }
 
   if (!program) {

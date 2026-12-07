@@ -49,3 +49,6 @@ next-env.d.ts
 .vercel
 .env*
 scripts/db/ 
+
+# local dev server logs
+dev.log

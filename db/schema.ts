@@ -223,6 +223,13 @@ export const affiliatePrograms = sqliteTable("affiliate_programs", {
   /** Lower renders first. */
   priority: integer("priority").notNull().default(100),
   active: integer("active", { mode: "boolean" }).notNull().default(true),
+  /**
+   * Whether a real affiliate agreement is in force. A block only renders, and
+   * /go only redirects, when this is true — the disclosure text asserts a
+   * material connection, so showing it without an agreement would be a false
+   * statement to the reader.
+   */
+  partnered: integer("partnered", { mode: "boolean" }).notNull().default(false),
   createdAt: text("created_at").notNull().default(sql`(datetime('now'))`),
 });
 

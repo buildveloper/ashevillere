@@ -95,9 +95,30 @@ export default async function DirectoryIndex({
         </div>
 
         {categories.length === 0 ? (
-          <p className="mt-14 rounded-xl border border-dashed border-line bg-surface p-8 text-center text-sm text-secondary">
-            {t("empty")}
-          </p>
+          <div className="mt-14 rounded-xl border border-dashed border-line bg-surface p-8">
+            <p className="font-mono text-[10px] tracking-[0.18em] text-muted uppercase">
+              Directory opening soon
+            </p>
+            <h2 className="mt-3 font-display text-2xl font-medium text-ink">
+              No listings yet.
+            </h2>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-secondary">
+              This directory lists local businesses only once each one has been
+              verified — the business confirmed, the contact details tested, and
+              any license number checked against the state licensing board. It
+              is empty rather than filled with names we cannot vouch for.
+            </p>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-secondary">
+              If you work in Buncombe County and want a listing, use the
+              partnership page. Basic listings are free.
+            </p>
+            <Link
+              href="/partnership"
+              className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-brand px-5 py-2.5 text-sm font-medium text-card transition-colors hover:bg-brand-hover"
+            >
+              Request a listing
+            </Link>
+          </div>
         ) : (
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {categories.map((c) => (

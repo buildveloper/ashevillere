@@ -18,6 +18,7 @@ const prog = (over: Partial<AffiliateProgram> = {}): AffiliateProgram => ({
   urlTemplate: "https://example.com/?subid={subid}",
   priority: 10,
   active: true,
+  partnered: true,
   ...over,
 });
 
@@ -29,6 +30,18 @@ describe("programsFor", () => {
       prog({ slug: "c", category: "mortgage" }),
     ];
     expect(programsFor("insurance", programs).map((p) => p.slug)).toEqual(["a"]);
+  });
+
+  it("excludes a program with no affiliate agreement", () => {
+    // The rendered block claims a material connection with the vendor. Without
+    // an agreement that claim is false, so it must never render.
+    const programs = [
+      prog({ slug: "real", partnered: true }),
+      prog({ slug: "unbacked", partnered: false }),
+    ];
+    expect(programsFor("insurance", programs).map((p) => p.slug)).toEqual([
+      "real",
+    ]);
   });
 
   it("orders by priority ascending", () => {
@@ -60,15 +73,15 @@ describe("programsForSurface", () => {
     expect(programsForSurface("directory")).toEqual([]);
   });
 
-  it("returns insurance and inspection programs on a lookup result", () => {
-    const out = programsForSurface("result");
-    expect(out.length).toBeGreaterThan(0);
-    expect(out.every((p) => p.category === "insurance" || p.category === "inspection")).toBe(true);
-  });
-
-  it("never returns an inactive program", () => {
-    const programs = [prog({ slug: "off", category: "insurance", active: false })];
-    expect(programsForSurface("result", programs)).toEqual([]);
+  it("returns only partnered programs", () => {
+    const programs = [
+      prog({ slug: "off", category: "insurance", active: false }),
+      prog({ slug: "unbacked", category: "insurance", partnered: false }),
+      prog({ slug: "real", category: "insurance" }),
+    ];
+    expect(programsForSurface("result", programs).map((p) => p.slug)).toEqual([
+      "real",
+    ]);
   });
 });
 
@@ -128,12 +141,44 @@ describe("isSafeDestination", () => {
   });
 });
 
-describe("seed programs", () => {
+describe("shipped program inventory", () => {
   it("has unique slugs and https destinations", () => {
     const slugs = DEFAULT_PROGRAMS.map((p) => p.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
     for (const p of DEFAULT_PROGRAMS) {
       expect(isSafeDestination(p.urlTemplate)).toBe(true);
+    }
+  });
+
+  it("ships nothing partnered, so no commission claim renders by default", () => {
+    // The honesty guard. The site has no affiliate agreements, and the
+    // disclosure text would be a false statement if it appeared.
+    expect(DEFAULT_PROGRAMS.every((p) => p.partnered === false)).toBe(true);
+  });
+
+  it("carries no tracking parameter before an agreement exists", () => {
+    for (const p of DEFAULT_PROGRAMS) {
+      expect(p.urlTemplate).not.toContain("subid=");
+    }
+  });
+
+  it("does not claim a commission in any shipped disclosure", () => {
+    for (const p of DEFAULT_PROGRAMS) {
+      if (!p.disclosure) continue;
+      expect(p.disclosure.toLowerCase()).not.toMatch(/may earn a commission/);
+    }
+  });
+
+  it("ships zero renderable programs across every surface", () => {
+    for (const surface of [
+      "hero",
+      "result",
+      "neighborhood",
+      "guide",
+      "directory",
+      "footer",
+    ] as const) {
+      expect(programsForSurface(surface)).toEqual([]);
     }
   });
 

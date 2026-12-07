@@ -44,15 +44,16 @@ async function main() {
   for (const p of DEFAULT_PROGRAMS) {
     await db.execute({
       sql: `INSERT INTO affiliate_programs
-              (id, slug, name, category, url_template, disclosure, priority, active)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+              (id, slug, name, category, url_template, disclosure, priority, active, partnered)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(slug) DO UPDATE SET
               name = excluded.name,
               category = excluded.category,
               url_template = excluded.url_template,
               disclosure = excluded.disclosure,
               priority = excluded.priority,
-              active = excluded.active`,
+              active = excluded.active,
+              partnered = excluded.partnered`,
       args: [
         randomUUID(),
         p.slug,
@@ -62,6 +63,7 @@ async function main() {
         p.disclosure ?? null,
         p.priority,
         p.active ? 1 : 0,
+        p.partnered ? 1 : 0,
       ],
     });
     programsInserted += 1;

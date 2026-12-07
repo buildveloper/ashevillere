@@ -46,6 +46,16 @@ export interface AffiliateProgram {
   disclosure?: string;
   priority: number;
   active: boolean;
+  /**
+   * Whether a real affiliate agreement is in force with this vendor.
+   *
+   * This gate exists because the disclosure text ("we may earn a commission")
+   * is a factual claim about a material connection. Rendering it for a vendor
+   * with no agreement is false advertising, not a placeholder. Until the owner
+   * has joined a program and has a real tracking URL, `partnered` stays false
+   * and the block does not render at all.
+   */
+  partnered: boolean;
 }
 
 export const AFFILIATE_CATEGORY_LABELS: Record<AffiliateCategory, string> = {
@@ -59,84 +69,92 @@ export const AFFILIATE_CATEGORY_LABELS: Record<AffiliateCategory, string> = {
 };
 
 /**
- * Seed programs. These are configuration, not claims: the admin can add,
- * disable, or reprioritize them without a deploy. Destinations point at the
- * vendor's public site — the affiliate network's tracking parameters are
- * appended by the owner in admin once the program is approved.
+ * Program configuration.
+ *
+ * Every entry ships with `active: true` but `partnered: false`, which means no
+ * affiliate block renders and no commission claim is shown anywhere. The
+ * inventory exists so the owner can join a program, drop in the real tracking
+ * URL, and flip both flags — rather than the site publishing a claim it cannot
+ * substantiate.
+ *
+ * Destinations are the vendors' public pages and are deliberately unadorned:
+ * a URL carrying a tracking parameter before an agreement exists would be
+ * meaningless at best and misleading at worst.
  */
 export const DEFAULT_PROGRAMS: AffiliateProgram[] = [
   {
     slug: "flood-insurance-quotes",
     name: "Compare flood insurance quotes",
     category: "insurance",
-    urlTemplate: "https://www.floodsmart.gov/?subid={subid}",
+    urlTemplate: "https://www.floodsmart.gov/",
     disclosure:
-      "FloodSmart is FEMA's official flood insurance resource. We may earn a commission from a participating carrier.",
+      "FloodSmart is FEMA's official flood insurance resource — no affiliate relationship is involved in this link.",
     priority: 10,
     active: true,
+    partnered: false,
   },
   {
     slug: "home-insurance-quotes",
     name: "Compare homeowners insurance",
     category: "insurance",
-    urlTemplate: "https://www.insure.com/home-insurance/?subid={subid}",
-    disclosure: "We may earn a commission if you request a quote.",
+    urlTemplate: "https://www.insure.com/home-insurance/",
     priority: 20,
     active: true,
+    partnered: false,
   },
   {
     slug: "mortgage-rate-compare",
     name: "Compare mortgage rates",
     category: "mortgage",
-    urlTemplate: "https://www.bankrate.com/mortgages/?subid={subid}",
-    disclosure: "We may earn a commission if you apply through this link.",
+    urlTemplate: "https://www.bankrate.com/mortgages/",
     priority: 30,
     active: true,
+    partnered: false,
   },
   {
     slug: "home-warranty-compare",
     name: "Compare home warranties",
     category: "warranty",
-    urlTemplate: "https://www.thisoldhouse.com/home-warranty/?subid={subid}",
-    disclosure: "We may earn a commission if you purchase a plan.",
+    urlTemplate: "https://www.thisoldhouse.com/home-warranty/",
     priority: 40,
     active: true,
+    partnered: false,
   },
   {
     slug: "moving-quotes",
     name: "Get moving quotes",
     category: "moving",
-    urlTemplate: "https://www.moving.com/?subid={subid}",
-    disclosure: "We may earn a commission if you book through this link.",
+    urlTemplate: "https://www.moving.com/",
     priority: 50,
     active: true,
+    partnered: false,
   },
   {
     slug: "str-management-tools",
     name: "Short-term rental operations",
     category: "str_tools",
-    urlTemplate: "https://www.guesty.com/?subid={subid}",
-    disclosure: "We may earn a commission if you subscribe.",
+    urlTemplate: "https://www.guesty.com/",
     priority: 60,
     active: true,
+    partnered: false,
   },
   {
     slug: "home-inspection-book",
     name: "Book a home inspection",
     category: "inspection",
-    urlTemplate: "https://www.inspectorseek.com/?subid={subid}",
-    disclosure: "We may earn a commission if you book an inspection.",
+    urlTemplate: "https://www.inspectorseek.com/",
     priority: 70,
     active: true,
+    partnered: false,
   },
   {
     slug: "asheville-experiences",
     name: "Asheville tours and experiences",
     category: "travel",
-    urlTemplate: "https://www.viator.com/Asheville/d22370-ttd?subid={subid}",
-    disclosure: "We may earn a commission if you book an experience.",
+    urlTemplate: "https://www.viator.com/Asheville/d22370-ttd",
     priority: 80,
     active: true,
+    partnered: false,
   },
 ];
 
@@ -153,13 +171,19 @@ export const SURFACE_CATEGORIES: Record<PlacementSurface, AffiliateCategory[]> =
   footer: ["travel"],
 };
 
-/** Active programs of a category, highest priority first. */
+/**
+ * Programs that may render: enabled AND backed by a real agreement.
+ *
+ * `partnered` is not a nicety. The rendered block asserts a material
+ * connection with the vendor; showing that assertion without an agreement is a
+ * false statement to the reader. Both flags must be true.
+ */
 export function programsFor(
   category: AffiliateCategory,
   programs: AffiliateProgram[] = DEFAULT_PROGRAMS
 ): AffiliateProgram[] {
   return programs
-    .filter((p) => p.active && p.category === category)
+    .filter((p) => p.active && p.partnered && p.category === category)
     .sort((a, b) => a.priority - b.priority || a.slug.localeCompare(b.slug));
 }
 

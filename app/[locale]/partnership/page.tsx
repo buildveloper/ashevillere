@@ -3,7 +3,6 @@ import { setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import LeadForm from "@/components/LeadForm";
 import { DataTable } from "@/components/ui/primitives";
-import { usdFromCents } from "@/lib/utils";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -91,12 +90,6 @@ export default async function PartnershipPage({
             note="Fees are quoted per window and vary by tier and duration. Every placement is labeled as paid on the page."
           />
         </div>
-
-        <p className="mt-4 font-mono text-[11px] leading-relaxed text-muted">
-          Current example inventory ranges from {usdFromCents(30_000)} to{" "}
-          {usdFromCents(60_000)} per window in the seed data — that is
-          placeholder pricing for the operator to replace, not a quote.
-        </p>
       </section>
 
       <section className="mt-12 rounded-xl border border-line bg-surface p-6">
