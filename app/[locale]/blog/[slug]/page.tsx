@@ -7,6 +7,7 @@ import { routing } from "@/i18n/routing";
 import JsonLd from "@/components/seo/JsonLd";
 import LanguageNotice from "@/components/LanguageNotice";
 import { articleSchema, breadcrumbSchema, graph } from "@/lib/schema";
+import { canonicalPath } from "@/lib/utils";
 
 export const dynamicParams = false;
 
@@ -22,16 +23,16 @@ export function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
+  const { locale, slug } = await params;
   const post = getPost(slug);
   if (!post) return {};
   return {
     title: post.title,
     description: post.excerpt,
     alternates: {
-      canonical: `/blog/${slug}`,
+      canonical: canonicalPath(`/blog/${slug}`, locale),
       languages: {
         en: `/blog/${slug}`,
         es: `/es/blog/${slug}`,

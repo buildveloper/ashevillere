@@ -5,6 +5,7 @@ import { routing } from "@/i18n/routing";
 import JsonLd from "@/components/seo/JsonLd";
 import { NEIGHBORHOODS, neighborhoodsByRegion } from "@/lib/content/neighborhoods";
 import { breadcrumbSchema, graph, itemListSchema } from "@/lib/schema";
+import { canonicalPath } from "@/lib/utils";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -21,7 +22,7 @@ export async function generateMetadata({
     description:
       "Hand-written guides to the neighborhoods and communities of Buncombe County, NC — housing stock, walkability, flood exposure, and the short-term rental rules that apply to each.",
     alternates: {
-      canonical: "/neighborhoods",
+      canonical: canonicalPath("/neighborhoods", locale),
       languages: { en: "/neighborhoods", es: "/es/neighborhoods", "x-default": "/neighborhoods" },
     },
   };

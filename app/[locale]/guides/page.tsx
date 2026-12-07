@@ -5,6 +5,7 @@ import { routing } from "@/i18n/routing";
 import JsonLd from "@/components/seo/JsonLd";
 import { GUIDES, GUIDE_CATEGORY_LABELS, type GuideCategory } from "@/lib/content/guides";
 import { breadcrumbSchema, graph, itemListSchema } from "@/lib/schema";
+import { canonicalPath } from "@/lib/utils";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -15,12 +16,13 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   return {
     title: "Buncombe County buying guides",
     description:
       "Plain-language guides to Buncombe County flood zones, short-term rental rules, insurance, the market, and Hurricane Helene recovery — every claim cited to an official source.",
     alternates: {
-      canonical: "/guides",
+      canonical: canonicalPath("/guides", locale),
       languages: { en: "/guides", es: "/es/guides", "x-default": "/guides" },
     },
   };

@@ -52,3 +52,6 @@ scripts/db/
 
 # local dev server logs
 dev.log
+
+# build/lint scratch logs
+b.log

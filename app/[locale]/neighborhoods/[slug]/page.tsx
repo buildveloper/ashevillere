@@ -17,6 +17,7 @@ import {
 } from "@/lib/content/neighborhoods";
 import { getGuide } from "@/lib/content/guides";
 import { neighborhoodView } from "@/lib/maps";
+import { canonicalPath } from "@/lib/utils";
 import {
   breadcrumbSchema,
   faqPageSchema,
@@ -37,14 +38,14 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
+  const { locale, slug } = await params;
   const n = getNeighborhood(slug);
   if (!n) return {};
   return {
     title: `${n.name}, Asheville NC — neighborhood guide`,
     description: n.summary,
     alternates: {
-      canonical: `/neighborhoods/${slug}`,
+      canonical: canonicalPath(`/neighborhoods/${slug}`, locale),
       languages: {
         en: `/neighborhoods/${slug}`,
         es: `/es/neighborhoods/${slug}`,

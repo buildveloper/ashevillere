@@ -30,3 +30,30 @@ export function longDate(iso: string): string {
     timeZone: "UTC",
   }).format(d);
 }
+
+/**
+ * Locale-aware canonical path.
+ *
+ * `localePrefix: "as-needed"` puts English at the bare path and Spanish under
+ * /es. A Spanish page must canonicalise to its *own* URL, not to the English
+ * one — otherwise it declares itself a duplicate and Google drops it from the
+ * index, making the whole Spanish tree invisible.
+ *
+ * The hreflang alternates still point at both versions, which is what tells a
+ * search engine they are equivalents rather than duplicates.
+ */
+export function canonicalPath(path: string, locale: string): string {
+  const clean = path.startsWith("/") ? path : `/${path}`;
+  if (locale === "en") return clean;
+  return clean === "/" ? `/${locale}` : `/${locale}${clean}`;
+}
+
+/** hreflang map for a path that exists in both locales. */
+export function languageAlternates(path: string): Record<string, string> {
+  const clean = path.startsWith("/") ? path : `/${path}`;
+  return {
+    en: clean,
+    es: clean === "/" ? "/es" : `/es${clean}`,
+    "x-default": clean,
+  };
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
+import { canonicalPath } from "@/lib/utils";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -11,12 +12,13 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   return {
     title: "Privacy",
     description:
       "What AshevilleRE collects, what it deliberately does not collect, how long it keeps it, and how to have it removed.",
     alternates: {
-      canonical: "/privacy",
+      canonical: canonicalPath("/privacy", locale),
       languages: { en: "/privacy", es: "/es/privacy", "x-default": "/privacy" },
     },
   };

@@ -5,6 +5,7 @@ import { routing } from "@/i18n/routing";
 import JsonLd from "@/components/seo/JsonLd";
 import { Disclosure } from "@/components/ui/primitives";
 import { loadProviders } from "@/lib/directory-data";
+import { canonicalPath } from "@/lib/utils";
 import {
   DIRECTORY_DISCLOSURE,
   categoryHasProviders,
@@ -21,12 +22,13 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   return {
     title: "Buncombe County real estate and home service directory",
     description:
       "Independent agents, home inspectors, insurers, lenders, attorneys, title companies, movers, and contractors working in Buncombe County, NC. Paid placements are labeled.",
     alternates: {
-      canonical: "/directory",
+      canonical: canonicalPath("/directory", locale),
       languages: { en: "/directory", es: "/es/directory", "x-default": "/directory" },
     },
   };

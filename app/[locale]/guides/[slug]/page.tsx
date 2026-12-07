@@ -17,6 +17,7 @@ import {
 } from "@/lib/content/guides";
 import { getNeighborhood } from "@/lib/content/neighborhoods";
 import { breadcrumbSchema, graph, guideSchema } from "@/lib/schema";
+import { canonicalPath } from "@/lib/utils";
 
 export const dynamicParams = false;
 
@@ -45,7 +46,7 @@ export async function generateMetadata({
     title,
     description,
     alternates: {
-      canonical: `/guides/${slug}`,
+      canonical: canonicalPath(`/guides/${slug}`, locale),
       languages: {
         en: `/guides/${slug}`,
         es: `/es/guides/${slug}`,

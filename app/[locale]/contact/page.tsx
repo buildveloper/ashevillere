@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import LeadForm from "@/components/LeadForm";
+import { canonicalPath } from "@/lib/utils";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -12,12 +13,13 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   return {
     title: "Contact",
     description:
       "Corrections, data questions, listing inquiries, and partnership requests for AshevilleRE.",
     alternates: {
-      canonical: "/contact",
+      canonical: canonicalPath("/contact", locale),
       languages: { en: "/contact", es: "/es/contact", "x-default": "/contact" },
     },
   };

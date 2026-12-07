@@ -15,6 +15,7 @@ import {
   type ProviderCategory,
 } from "@/lib/directory";
 import { breadcrumbSchema, graph, itemListSchema } from "@/lib/schema";
+import { canonicalPath } from "@/lib/utils";
 
 const CATEGORIES: ProviderCategory[] = [
   "agent",
@@ -48,7 +49,7 @@ export async function generateMetadata({
     title: `${label} in Buncombe County`,
     description: `${label} working in Buncombe County, NC. Independent businesses, with paid placements clearly labeled. AshevilleRE is not a brokerage and takes no fee per lead or per transaction.`,
     alternates: {
-      canonical: `/directory/${category}`,
+      canonical: canonicalPath(`/directory/${category}`, locale),
       languages: {
         en: `/directory/${category}`,
         es: `/es/directory/${category}`,

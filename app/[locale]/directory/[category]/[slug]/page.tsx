@@ -14,6 +14,7 @@ import {
   type ProviderCategory,
 } from "@/lib/directory";
 import { breadcrumbSchema, graph, localBusinessSchema } from "@/lib/schema";
+import { canonicalPath } from "@/lib/utils";
 
 const CATEGORIES: ProviderCategory[] = [
   "agent",
@@ -35,7 +36,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; category: string; slug: string }>;
 }): Promise<Metadata> {
-  const { category, slug } = await params;
+  const { locale, category, slug } = await params;
   const all = await loadProviders();
   const provider = getProvider(all, slug);
   if (!provider) return {};
@@ -46,7 +47,7 @@ export async function generateMetadata({
       provider.bio ??
       `${provider.name} is listed in the AshevilleRE directory of independent ${category} businesses working in Buncombe County, NC.`,
     alternates: {
-      canonical: `/directory/${category}/${slug}`,
+      canonical: canonicalPath(`/directory/${category}/${slug}`, locale),
       languages: {
         en: `/directory/${category}/${slug}`,
         es: `/es/directory/${category}/${slug}`,

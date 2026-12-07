@@ -3,6 +3,7 @@ import { setRequestLocale } from "next-intl/server";
 import Link from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import JsonLd from "@/components/seo/JsonLd";
+import { canonicalPath } from "@/lib/utils";
 import {
   BLOG_POSTS,
   CATEGORY_LABELS,
@@ -20,12 +21,13 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   return {
     title: "Field notes — flood, STR rules, and the Asheville market",
     description:
       "Plain-language notes on Buncombe County flood zones, short-term rental rules, property tax, and Hurricane Helene recovery — every claim sourced.",
     alternates: {
-      canonical: "/blog",
+      canonical: canonicalPath("/blog", locale),
       languages: { en: "/blog", es: "/es/blog", "x-default": "/blog" },
     },
   };

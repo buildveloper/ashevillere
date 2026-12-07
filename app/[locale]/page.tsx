@@ -14,6 +14,7 @@ import { routing } from "@/i18n/routing";
 import { NEIGHBORHOODS, REGION_LABELS } from "@/lib/content/neighborhoods";
 import { GUIDES } from "@/lib/content/guides";
 import { faqsFor } from "@/lib/content/faqs";
+import { canonicalPath } from "@/lib/utils";
 import {
   faqPageSchema,
   graph,
@@ -37,7 +38,7 @@ export async function generateMetadata({
     title: `${t("siteName")} — ${t("tagline")}`,
     description: t("defaultDescription"),
     alternates: {
-      canonical: "/",
+      canonical: canonicalPath("/", locale),
       languages: {
         en: "/",
         es: "/es",

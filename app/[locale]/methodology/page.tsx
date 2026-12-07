@@ -6,6 +6,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import SourceCitationCard from "@/components/SourceCitationCard";
 import { DATA_SOURCES } from "@/lib/sources";
 import { breadcrumbSchema, graph, organizationSchema } from "@/lib/schema";
+import { canonicalPath } from "@/lib/utils";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -16,12 +17,13 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   return {
     title: "Methodology and data sources",
     description:
       "Every dataset behind the AshevilleRE address lookup, how each classification is made, what the tool refuses to guess, and the privacy model for lookup data.",
     alternates: {
-      canonical: "/methodology",
+      canonical: canonicalPath("/methodology", locale),
       languages: {
         en: "/methodology",
         es: "/es/methodology",

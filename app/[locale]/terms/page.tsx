@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
+import { canonicalPath } from "@/lib/utils";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -11,12 +12,13 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   return {
     title: "Terms of use",
     description:
       "The terms that govern use of AshevilleRE: informational data only, no brokerage services, affiliate disclosure, and no warranty.",
     alternates: {
-      canonical: "/terms",
+      canonical: canonicalPath("/terms", locale),
       languages: { en: "/terms", es: "/es/terms", "x-default": "/terms" },
     },
   };
