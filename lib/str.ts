@@ -44,6 +44,13 @@ export interface StrResult {
   permitRegistry?: "found" | "not-found" | "unchecked";
   /** Source citation — only present when real data was fetched. */
   source?: { label: string; url: string; lastUpdated: string };
+  /**
+   * Required disclaimer, present on every result. The HOA caveat is part of
+   * the message prose, but the panel also needs a discrete disclaimer field so
+   * the UI renders it in the same treated block as the other panels — and so a
+   * missing one is detectable rather than invisible.
+   */
+  disclaimer?: string;
 }
 
 const BUNCOMBE_ROOT =
@@ -327,5 +334,10 @@ export async function lookupStrEligibility(
       url: "https://gis.buncombecounty.org",
       lastUpdated: "Current zoning overlay",
     },
+    // A discrete disclaimer field, separate from the HOA sentence that is
+    // already in the message prose. The UI renders this in the same treated
+    // block as the other panels, and the production check asserts it exists.
+    disclaimer:
+      "This is informational and not a zoning determination or a permit. Short-term rental rules are set by the governing jurisdiction and can change, and HOA covenants can restrict rentals independently of zoning. Confirm with the city or county before relying on it.",
   };
 }

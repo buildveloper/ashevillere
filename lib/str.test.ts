@@ -190,6 +190,37 @@ describe("lookupStrEligibility — dead registry probe removed", () => {
     );
     expect(seen.some((u) => u.includes("data.ashevillenc.gov"))).toBe(false);
   });
+
+  it("carries a discrete disclaimer, not just prose in the message", async () => {
+    // Regression guard. The HOA caveat lives in the message text, but the panel
+    // also needs a disclaimer field: the UI renders it in a treated block, and
+    // without it a real result shipped with no disclaimer at all.
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("bcmap_vt/MapServer/27")) {
+          return jsonResponse({
+            features: [
+              { attributes: { DESCRIPTION: "CITY OF ASHEVILLE", DISTCODE: "CAS" } },
+            ],
+          });
+        }
+        if (url.includes("bcmap_vt/MapServer/31")) {
+          return jsonResponse({ features: [{ attributes: { DISTRICTS: "RS4" } }] });
+        }
+        return jsonResponse({ features: [] });
+      })
+    );
+
+    const r = await lookupStrEligibility(35.627842303875, -82.543478974663);
+
+    expect(r.status).toBe("result");
+    expect(typeof r.disclaimer).toBe("string");
+    expect(r.disclaimer!.length).toBeGreaterThan(60);
+    expect(r.disclaimer).toMatch(/HOA covenants/i);
+    expect(r.disclaimer).toMatch(/not a zoning determination/i);
+  });
 });
 
 describe("lookupStrEligibility — upstream failure vs empty zoning", () => {

@@ -240,6 +240,7 @@ async function runStr(ctx: LookupContext): Promise<LookupPanelResult> {
               lastUpdated: r.source.lastUpdated,
             }
           : undefined,
+        disclaimer: r.disclaimer,
       };
     }
     return {
