@@ -1,22 +1,26 @@
-import Link from "next/link";
-import LeadForm from "./LeadForm";
+import Link from "@/i18n/navigation";
+import NewsletterForm from "@/components/NewsletterForm";
 
 /**
- * Footer — sources, methodology link, and the required public-data
- * disclaimer (AGENTS.md hard constraint).
+ * Footer — sources, methodology link, newsletter, and the required public-data
+ * and affiliate disclaimers (AGENTS.md hard constraints).
  */
 export default function Footer() {
   return (
     <footer className="border-t border-line bg-surface">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-6 py-14 md:grid-cols-3">
-        <div>
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-6 py-14 md:grid-cols-4">
+        <div className="md:col-span-2">
           <p className="font-display text-lg font-medium text-ink">
             Asheville<span className="text-contour">RE</span>
           </p>
-          <p className="mt-3 max-w-xs text-sm leading-relaxed text-secondary">
-            Property truth for Buncombe County, NC — flood risk, STR eligibility,
-            and Helene recovery context from free public records.
+          <p className="mt-3 max-w-sm text-sm leading-relaxed text-secondary">
+            Property truth for Buncombe County, NC — flood risk, STR
+            eligibility, Helene recovery context, and school assignment from
+            free public records.
           </p>
+          <div className="mt-5 max-w-sm">
+            <NewsletterForm />
+          </div>
         </div>
 
         <div>
@@ -46,12 +50,12 @@ export default function Footer() {
             </li>
             <li>
               <a
-                href="https://www.ncdps.gov"
+                href="https://fris.nc.gov"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="transition-colors hover:text-ink"
               >
-                NC Department of Public Safety
+                NC Flood Risk Information System
               </a>
             </li>
             <li>
@@ -73,8 +77,18 @@ export default function Footer() {
           </p>
           <ul className="mt-4 space-y-2 text-sm text-secondary">
             <li>
-              <Link href="/blog" className="transition-colors hover:text-ink">
-                Field notes
+              <Link href="/neighborhoods" className="transition-colors hover:text-ink">
+                Neighborhoods
+              </Link>
+            </li>
+            <li>
+              <Link href="/guides" className="transition-colors hover:text-ink">
+                Guides
+              </Link>
+            </li>
+            <li>
+              <Link href="/directory" className="transition-colors hover:text-ink">
+                Directory
               </Link>
             </li>
             <li>
@@ -83,16 +97,27 @@ export default function Footer() {
               </Link>
             </li>
             <li>
-              <Link href="/pro" className="transition-colors hover:text-ink">
-                Pro for professionals
+              <Link href="/about" className="transition-colors hover:text-ink">
+                About
+              </Link>
+            </li>
+            <li>
+              <Link href="/contact" className="transition-colors hover:text-ink">
+                Contact
+              </Link>
+            </li>
+            <li>
+              <Link href="/privacy" className="transition-colors hover:text-ink">
+                Privacy
+              </Link>
+            </li>
+            <li>
+              <Link href="/terms" className="transition-colors hover:text-ink">
+                Terms
               </Link>
             </li>
           </ul>
         </div>
-      </div>
-
-      <div className="mx-auto w-full max-w-2xl px-6 pt-16">
-        <LeadForm variant="contact" />
       </div>
 
       <div className="border-t border-line">
@@ -100,15 +125,29 @@ export default function Footer() {
           <p className="max-w-3xl text-xs leading-relaxed text-muted">
             Disclaimer: AshevilleRE is an independent, unofficial tool that
             surfaces public records from FEMA, Buncombe County, the State of
-            North Carolina, and the U.S. Census Bureau. Data is provided
-            “as is” for informational purposes and may not reflect the most
-            recent official determinations. Always verify with the cited
-            official sources before making decisions about a property. Nothing
-            here is legal, insurance, or financial advice.
+            North Carolina, and the U.S. Census Bureau. Data is provided “as
+            is” for informational purposes and may not reflect the most recent
+            official determinations. Always verify with the cited official
+            sources before making decisions about a property. Nothing here is
+            legal, insurance, or financial advice.
           </p>
-          <p className="mt-4 font-mono text-[11px] text-muted">
-            © {new Date().getFullYear()} AshevilleRE · Buncombe County, NC · Built on free public data
+          <p className="mt-3 max-w-3xl text-xs leading-relaxed text-muted">
+            AshevilleRE is not a real estate brokerage and does not list, sell,
+            or negotiate property. Some outbound links are affiliate links and
+            some placements are paid; both are labeled where they appear.
           </p>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="font-mono text-[11px] text-muted">
+              © {new Date().getFullYear()} AshevilleRE · Buncombe County, NC ·
+              Built on free public data
+            </p>
+            <Link
+              href="/partnership"
+              className="font-mono text-[10px] text-muted transition-colors hover:text-ink"
+            >
+              Partnership &amp; acquisition inquiries
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

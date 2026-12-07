@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 export default function GlobalError({
   reset,
 }: {
@@ -10,15 +8,15 @@ export default function GlobalError({
 }) {
   return (
     <html lang="en">
-      <body className="min-h-full bg-background font-public-sans text-foreground antialiased">
+      <body className="min-h-full bg-canvas font-sans text-ink antialiased">
         <main className="mx-auto flex min-h-screen max-w-2xl flex-col items-start justify-center px-6 py-24">
-          <p className="font-plex-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
+          <p className="font-mono text-[11px] tracking-[0.18em] text-muted uppercase">
             Error
           </p>
-          <h1 className="mt-3 font-fraunces text-4xl font-medium tracking-tight md:text-5xl">
+          <h1 className="mt-3 font-display text-4xl font-medium leading-tight md:text-5xl">
             Something went wrong.
           </h1>
-          <p className="mt-4 max-w-prose text-base leading-relaxed text-muted-foreground">
+          <p className="mt-4 max-w-prose text-base leading-relaxed text-secondary">
             The page didn&apos;t load. The rest of AshevilleRE is still up —
             try again, or head back to the home page.
           </p>
@@ -26,16 +24,16 @@ export default function GlobalError({
             <button
               type="button"
               onClick={() => reset()}
-              className="inline-flex items-center rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition hover:opacity-90"
+              className="inline-flex items-center rounded-full bg-brand px-5 py-2.5 text-sm font-medium text-card transition-colors duration-200 hover:bg-brand-hover"
             >
               Try again
             </button>
-            <Link
+            <a
               href="/"
-              className="inline-flex items-center rounded-full border border-border px-5 py-2.5 text-sm font-medium transition hover:bg-foreground/5"
+              className="inline-flex items-center rounded-full border border-line px-5 py-2.5 text-sm font-medium transition-colors duration-200 hover:border-line-strong"
             >
               Back to home
-            </Link>
+            </a>
           </div>
         </main>
       </body>

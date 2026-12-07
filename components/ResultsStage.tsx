@@ -139,6 +139,12 @@ export default function ResultsStage({
   );
   const showOutageBanner = allResolved && anyOutage;
 
+  // Which panels actually returned real data — attached to the lead so the
+  // operator can see what the visitor had already learned before converting.
+  const resolvedPanels = (["flood", "str", "recovery", "schools"] as const).filter(
+    (k) => lookup[k]?.status === "result"
+  );
+
   return (
     <div ref={rootRef} className="w-full">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
@@ -192,7 +198,13 @@ export default function ResultsStage({
       </div>
 
       <div className="mt-10 md:max-w-2xl">
-        <LeadForm variant="track" address={result.matchedAddress} />
+        <LeadForm
+          source="address_result"
+          address={result.matchedAddress}
+          contextPanels={resolvedPanels}
+          compact
+          headingOverride="Get the details on this address"
+        />
       </div>
     </div>
   );

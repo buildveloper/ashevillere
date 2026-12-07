@@ -1,9 +1,25 @@
 @import "tailwindcss";
+/* MapLibre's stylesheet lives here rather than in the map component: the
+   component is dynamically imported with ssr:false, and a CSS import inside a
+   lazily-loaded client module is not guaranteed to be hoisted into the initial
+   stylesheet, which leaves the map controls unstyled on first paint. */
+@import "maplibre-gl/dist/maplibre-gl.css";
 
 /*
- * AshevilleRE design tokens — sourced from docs/DESIGN.md.
+ * AshevilleRE design tokens — sourced from DESIGN.md (repo root).
  * Semantic aliases are the ONLY way components reference color.
  * Light and dark are both first-class; components never hardcode a mode.
+ *
+ * Structure:
+ *   1. @theme        — non-color tokens that generate utilities (fonts, radii, easing)
+ *   2. :root/.dark   — raw palette values as plain custom properties
+ *   3. @theme inline — the bridge that turns raw values into utilities
+ *
+ * The raw properties deliberately use UNPREFIXED names (--paper, not
+ * --color-paper). A `@theme inline` entry like `--color-paper: var(--color-paper)`
+ * is self-referential and generates nothing usable, which is why `bg-paper`,
+ * `text-card`, `shadow-soft` and `shadow-float` were silently missing from the
+ * compiled stylesheet.
  */
 @theme {
   /* Type faces */
@@ -29,78 +45,85 @@
   color-scheme: light;
 
   /* Surfaces */
-  --color-paper: #edefe7;
-  --color-card: #f7f8f2;
-  --color-raised: #ffffff;
+  --paper: #edefe7;
+  --card: #f7f8f2;
+  --raised: #ffffff;
 
   /* Ink / type */
-  --color-ink: #17241c;
-  --color-pine: #1e3b2c;
-  --color-pine-2: #2c5240;
-  --color-stone: #6b7268;
-  --color-muted: #8b938a;
+  --ink: #17241c;
+  --pine: #1e3b2c;
+  --pine-2: #2c5240;
+  --stone: #6b7268;
+  --muted-ink: #8b938a;
 
   /* Signature + data states */
-  --color-contour: #b8763a;
-  --color-river: #3e7c8c;
-  --color-clay: #8b4a3c;
-  --color-safe: #4f7a5c;
+  --contour: #b8763a;
+  --river: #3e7c8c;
+  --clay: #8b4a3c;
+  --safe: #4f7a5c;
 
   /* Lines + overlays */
-  --color-line: rgba(23, 36, 28, 0.12);
-  --color-line-strong: rgba(23, 36, 28, 0.2);
+  --line: rgba(23, 36, 28, 0.12);
+  --line-strong: rgba(23, 36, 28, 0.2);
 
   /* Elevation */
-  --shadow-soft: 0 2px 12px -4px rgba(23, 36, 28, 0.12);
-  --shadow-float: 0 16px 48px -12px rgba(23, 36, 28, 0.22);
-  --shadow-contour-glow: 0 12px 40px -12px rgba(184, 118, 58, 0.35);
-  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --elevation-soft: 0 2px 12px -4px rgba(23, 36, 28, 0.12);
+  --elevation-float: 0 16px 48px -12px rgba(23, 36, 28, 0.22);
+  --elevation-contour-glow: 0 12px 40px -12px rgba(184, 118, 58, 0.35);
+  --elevation-glass: inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 /* ---- Dark theme ---- */
 .dark {
   color-scheme: dark;
 
-  --color-paper: #0f1612;
-  --color-card: #16201a;
-  --color-raised: #1d2a22;
+  --paper: #0f1612;
+  --card: #16201a;
+  --raised: #1d2a22;
 
-  --color-ink: #e8eae3;
-  --color-pine: #3e6b53;
-  --color-pine-2: #4a8065;
-  --color-stone: #a3aca2;
-  --color-muted: #77837a;
+  --ink: #e8eae3;
+  --pine: #3e6b53;
+  --pine-2: #4a8065;
+  --stone: #a3aca2;
+  --muted-ink: #77837a;
 
-  --color-contour: #c89a63;
-  --color-river: #6fa8b8;
-  --color-clay: #c77e6e;
-  --color-safe: #7ba588;
+  --contour: #c89a63;
+  --river: #6fa8b8;
+  --clay: #c77e6e;
+  --safe: #7ba588;
 
-  --color-line: rgba(232, 234, 227, 0.12);
-  --color-line-strong: rgba(232, 234, 227, 0.22);
+  --line: rgba(232, 234, 227, 0.12);
+  --line-strong: rgba(232, 234, 227, 0.22);
 
-  --shadow-soft: 0 2px 12px -4px rgba(0, 0, 0, 0.5);
-  --shadow-float: 0 16px 48px -12px rgba(0, 0, 0, 0.6);
-  --shadow-contour-glow: 0 12px 40px -12px rgba(200, 154, 99, 0.25);
-  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --elevation-soft: 0 2px 12px -4px rgba(0, 0, 0, 0.5);
+  --elevation-float: 0 16px 48px -12px rgba(0, 0, 0, 0.6);
+  --elevation-contour-glow: 0 12px 40px -12px rgba(200, 154, 99, 0.25);
+  --elevation-glass: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 /* ---- Tailwind semantic utilities ---- */
 @theme inline {
-  --color-canvas: var(--color-paper);
-  --color-surface: var(--color-card);
-  --color-raised: var(--color-raised);
-  --color-ink: var(--color-ink);
-  --color-secondary: var(--color-stone);
-  --color-muted: var(--color-muted);
-  --color-brand: var(--color-pine);
-  --color-brand-hover: var(--color-pine-2);
-  --color-contour: var(--color-contour);
-  --color-river: var(--color-river);
-  --color-clay: var(--color-clay);
-  --color-safe: var(--color-safe);
-  --color-line: var(--color-line);
-  --color-line-strong: var(--color-line-strong);
+  --color-canvas: var(--paper);
+  --color-paper: var(--paper);
+  --color-surface: var(--card);
+  --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-secondary: var(--stone);
+  --color-muted: var(--muted-ink);
+  --color-brand: var(--pine);
+  --color-brand-hover: var(--pine-2);
+  --color-contour: var(--contour);
+  --color-river: var(--river);
+  --color-clay: var(--clay);
+  --color-safe: var(--safe);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --shadow-soft: var(--elevation-soft);
+  --shadow-float: var(--elevation-float);
+  --shadow-contour-glow: var(--elevation-contour-glow);
+  --shadow-glass: var(--elevation-glass);
 }
 
 html {
@@ -121,23 +144,43 @@ html.lenis body {
 }
 
 body {
-  background: var(--color-paper);
-  color: var(--color-ink);
+  background: var(--paper);
+  color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: var(--color-pine);
-  color: var(--color-card);
+  background: var(--pine);
+  color: var(--card);
 }
 
 /* Visible keyboard focus (accessibility floor) */
 :focus-visible {
-  outline: 2px solid var(--color-river);
+  outline: 2px solid var(--river);
   outline-offset: 3px;
   border-radius: 2px;
+}
+
+/* Long-form editorial measure */
+.prose-editorial p {
+  margin-top: 1rem;
+  line-height: 1.75;
+}
+
+.prose-editorial p:first-child {
+  margin-top: 0;
+}
+
+/* MapLibre canvas needs an explicit size before tiles resolve */
+.maplibregl-map {
+  font-family: var(--font-sans);
+}
+
+.maplibregl-ctrl-attrib {
+  font-family: var(--font-mono);
+  font-size: 10px;
 }
 
 /* Reduced motion: everything jumps to end states */

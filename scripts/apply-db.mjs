@@ -24,6 +24,20 @@ const MIGRATIONS_DIR = join(ROOT, "drizzle");
 const LOCAL_DB_DIR = join(ROOT, "scripts", "db");
 const LOCAL_DB = "scripts/db/local.db";
 
+// Load .env.local the same way scripts/seed.mjs does, so migrate and seed
+// always target the same database. Without this, `pnpm db:migrate` silently
+// applied to the local file while `pnpm db:seed` used the Turso URL from
+// .env.local — the schema existed in one place and not the other.
+try {
+  const envText = await readFile(join(ROOT, ".env.local"), "utf8");
+  for (const line of envText.split(/\r?\n/)) {
+    const match = line.match(/^\s*([A-Z0-9_]+)\s*=\s*"?([^"]*)"?\s*$/);
+    if (match && !process.env[match[1]]) process.env[match[1]] = match[2];
+  }
+} catch {
+  // No .env.local — rely on the process environment or the local file DB.
+}
+
 const databaseUrl = process.env.TURSO_DATABASE_URL;
 const authToken = process.env.TURSO_AUTH_TOKEN;
 

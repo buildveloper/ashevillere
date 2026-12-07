@@ -1,19 +1,34 @@
 /**
- * Phase 3 — Monetization data model.
+ * Monetization data model + the compliance reasoning behind it.
  *
  * Legal model: North Carolina's Real Estate License Law (G.S. 93A-2(a)
  * defines brokerage activity; G.S. 93A-6(a)(9) gives the Real Estate
  * Commission disciplinary power over a licensee who compensates an
  * unlicensed person in violation of the License Law) makes paying an
  * unlicensed party for referring a client to a licensed broker illegal —
- * for both sides of the arrangement. This project therefore has NO
- * referral/per-lead/per-outcome payments — only (1) flat-fee sponsorship
- * placement and (2) subscription access to the data tool itself. Auth and
- * payment flows are Phase 9; this file is the schema only.
+ * for both sides of the arrangement.
+ *
+ * This project therefore has exactly ONE revenue shape:
+ *
+ *   Flat-fee placement. A provider pays a fixed amount for a fixed window
+ *   of visibility. The fee is booked on the placement, is the same whether
+ *   the slot generates zero inquiries or a hundred, and is never attached to
+ *   any individual lead or transaction.
+ *
+ * Leads are still captured and routed — they are how a provider can tell the
+ * placement is working, and they are the proof of demand a buyer evaluates.
+ * But a lead row has no price, no value, and no commission field, and the
+ * schema deliberately cannot express one. If someone asks to add per-lead
+ * economics, that is a legal question, not a product decision.
+ *
+ * Affiliate links are a separate revenue line: the site earns a commission
+ * from a product vendor (insurance, mortgage, moving, warranty, STR tools)
+ * for a purchase, which is not a real-estate referral fee. Every affiliate
+ * block is labeled and carries rel="sponsored".
  */
 
 /* ------------------------------------------------------------------ */
-/* 3.1 — Flat sponsorship / placement slots                            */
+/* Placements                                                          */
 /* ------------------------------------------------------------------ */
 
 export type SponsorTier =
@@ -34,47 +49,27 @@ export interface Sponsor {
   };
   /** Display copy the sponsor provides. */
   tagline?: string;
-  /** Where the placement appears. */
+  /** Where the placement links. */
   url?: string;
+  /** Optional directory profile this slot deep-links to. */
+  providerId?: string;
   /** Active window — placement is only rendered inside this range. */
   activeFrom: string; // ISO date (inclusive)
   activeTo: string; // ISO date (inclusive)
   /** Flat fee agreed for the placement window, in USD cents. */
   priceCents: number;
-  /** Schema only — no payment integration until Phase 9. */
   createdAt: string; // ISO timestamp
 }
 
 /* ------------------------------------------------------------------ */
-/* 3.2 — Pro-tier data access (subscription)                           */
+/* Reference: SQL DDL (kept in sync with db/schema.ts)                  */
 /* ------------------------------------------------------------------ */
 
-export type ProPlan = "pro_monthly";
+export const PLACEMENT_DDL = `
+-- Compliance (NC G.S. 93A-2(a), G.S. 93A-6(a)(9)): no payment is tied to a
+-- lead, referral, or outcome. Sponsors pay a flat fee for visibility over a
+-- date window. There is no column for lead value anywhere in this schema.
 
-export interface ProSubscription {
-  id: string;
-  /** Professional account (agent, investor, insurer, title co). */
-  accountId: string;
-  plan: ProPlan;
-  /** Placeholder price — real number TBD by the business. */
-  priceUsdCents: 4900; // $49/mo placeholder
-  status: "active" | "trialing" | "past_due" | "canceled";
-  currentPeriodStart: string; // ISO date
-  currentPeriodEnd: string; // ISO date
-  cancelAtPeriodEnd: boolean;
-  createdAt: string; // ISO timestamp
-}
-
-/* ------------------------------------------------------------------ */
-/* Reference: SQL DDL (kept in sync with the types above)              */
-/* ------------------------------------------------------------------ */
-
-export const MONETIZATION_DDL = `
--- Compliance (NC G.S. 93A-2(a), G.S. 93A-6(a)(9)): no payment is tied to a lead, referral, or
--- outcome. Neither table stores or references consumer leads; sponsors pay a
--- flat fee for visibility, and Pro subscribers pay for data-tool access only.
-
--- 3.1 Flat sponsorship / placement slots
 CREATE TABLE sponsors (
   id            TEXT PRIMARY KEY,
   name          TEXT NOT NULL,
@@ -84,22 +79,10 @@ CREATE TABLE sponsors (
   contact_phone TEXT,
   tagline       TEXT,
   url           TEXT,
-  active_from   DATE NOT NULL,
-  active_to     DATE NOT NULL,
+  provider_id   TEXT,
+  active_from   TEXT NOT NULL,
+  active_to     TEXT NOT NULL,
   price_cents   INTEGER NOT NULL CHECK (price_cents >= 0), -- flat fee, not per lead
-  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
--- 3.2 Pro-tier data access (subscription)
-CREATE TABLE pro_subscriptions (
-  id                    TEXT PRIMARY KEY,
-  account_id            TEXT NOT NULL,
-  plan                  TEXT NOT NULL DEFAULT 'pro_monthly',
-  price_usd_cents       INTEGER NOT NULL DEFAULT 4900, -- $49/mo placeholder; tool access, not leads
-  status                TEXT NOT NULL CHECK (status IN ('active', 'trialing', 'past_due', 'canceled')),
-  current_period_start  DATE NOT NULL,
-  current_period_end    DATE NOT NULL,
-  cancel_at_period_end  BOOLEAN NOT NULL DEFAULT false,
-  created_at            TIMESTAMPTZ NOT NULL DEFAULT now()
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 `;
