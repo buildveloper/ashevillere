@@ -56,6 +56,24 @@ Copy `.env.example` to `.env.local` and fill in. On Vercel, set the same names i
 
 **Security:** `.env.local` is gitignored and is never committed. Only `.env.example` is tracked. If you ever suspect a token leaked, rotate it in Turso / Resend / Auth secret immediately.
 
+### Auditing the deployed environment
+
+```bash
+node scripts/vercel-env-audit.mjs    # read-only
+```
+
+Checks that every variable the app reads is present in production, lists optional ones, and flags leftover variables from earlier builds. Read-only — it never modifies anything.
+
+To add the variables a fresh environment needs:
+
+```bash
+node scripts/vercel-env-add.mjs
+```
+
+Idempotent: it creates only the missing key/target combinations and never overwrites an existing value. Both scripts read the API token from `vercel-token` in `.env.local`, or `VERCEL_TOKEN` from the environment.
+
+**Note on Vercel variable types.** Values stored as `sensitive` cannot be read back through the API, by design. A `GET` with `decrypt=true` returns an empty string for them, which looks like a missing value but is not. New variables created by the script above use `encrypted`, which stays readable so a future owner can audit the configuration.
+
 ---
 
 ## Database

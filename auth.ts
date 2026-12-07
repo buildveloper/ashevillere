@@ -13,6 +13,13 @@ import { db } from "@/db";
  */
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: DrizzleAdapter(db),
+  // Vercel sets VERCEL=1, which Auth.js uses to infer trustHost. Setting it
+  // explicitly here means a self-hosted or preview deploy does not silently
+  // fail magic-link sign-in because the inference did not apply.
+  trustHost:
+    process.env.AUTH_TRUST_HOST === "true" ||
+    process.env.AUTH_TRUST_HOST === "1" ||
+    Boolean(process.env.VERCEL),
   providers: [
     Resend({
       from: process.env.EMAIL_FROM ?? "AshevilleRE <magic@ashevillere.com>",
