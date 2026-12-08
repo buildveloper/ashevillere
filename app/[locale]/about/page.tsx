@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import Link from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { canonicalPath } from "@/lib/utils";
+import { canonicalPath, languageAlternates } from "@/lib/utils";
+import { socialMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -15,12 +16,18 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   return {
+    ...socialMetadata({
+      title: "About AshevilleRE",
+      description: "An independent Buncombe County property-information site. Not a brokerage, no MLS data, no referral fees — just public records with their sources attached.",
+      path: "/about",
+      locale,
+    }),
     title: "About AshevilleRE",
     description:
       "An independent Buncombe County property-information site. Not a brokerage, no MLS data, no referral fees — just public records with their sources attached.",
     alternates: {
       canonical: canonicalPath("/about", locale),
-      languages: { en: "/about", es: "/es/about", "x-default": "/about" },
+      languages: languageAlternates("/about"),
     },
   };
 }

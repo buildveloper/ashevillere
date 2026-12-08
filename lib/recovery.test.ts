@@ -4,6 +4,7 @@ import {
   lookupRecoveryContext,
   matchCountyAddress,
   PARCEL_GAP_MESSAGE,
+  sanitizeAddressInput,
   streetSignature,
 } from "./recovery";
 
@@ -73,6 +74,43 @@ describe("classifyDamageResponse", () => {
     for (const r of [damaged, none, down]) {
       expect(r.message).not.toMatch(/permit|rebuild/i);
     }
+  });
+});
+
+describe("sanitizeAddressInput", () => {
+  it("leaves a normal situs address intact", () => {
+    expect(sanitizeAddressInput("48 S Griffing Blvd")).toBe("48 S Griffing Blvd");
+    expect(sanitizeAddressInput("287 New Salem Rd, Asheville, NC")).toBe(
+      "287 New Salem Rd, Asheville, NC"
+    );
+  });
+
+  it("strips LIKE wildcards so a query cannot widen to the wrong parcel", () => {
+    expect(sanitizeAddressInput("48% Griffing%Blvd")).toBe("48 Griffing Blvd");
+    expect(sanitizeAddressInput("48_ Griffing_BLVD")).toBe("48 Griffing BLVD");
+  });
+
+  it("neutralizes quote-breaking and SQL comment syntax", () => {
+    // sqlStr() doubles the quote so the literal cannot be terminated; the
+    // sanitizer strips the operators an injection needs to change the query.
+    const cleaned = sanitizeAddressInput("48 Griffing'; DROP TABLE x;--");
+    expect(cleaned).toBe("48 Griffing' DROP TABLE x --");
+    // The single quote survives for real situs addresses (O'Henry Ave) and is
+    // escaped by sqlStr before interpolation.
+    for (const hostile of ["'", "''", "%", "_", "--"]) {
+      const out = sanitizeAddressInput(`48${hostile}Griffing`);
+      expect(out.replace(/'/g, "")).not.toMatch(/[%_]/);
+    }
+  });
+
+  it("caps length at the public API boundary", () => {
+    expect(sanitizeAddressInput("A".repeat(500))).toHaveLength(200);
+  });
+
+  it("collapses whitespace and trims", () => {
+    expect(sanitizeAddressInput("  48   Griffing    Blvd  ")).toBe(
+      "48 Griffing Blvd"
+    );
   });
 });
 

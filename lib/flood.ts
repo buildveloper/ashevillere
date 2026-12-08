@@ -15,8 +15,9 @@
  *      publishes the effective DFIRM flood layer (24), FRIS layer (51) and
  *      FLOMA/LOMR layer (63). The spec names Buncombe GIS as the canonical
  *      source.
- * NC FRIS (fris.nc.gov) is queried directly when reachable; otherwise the
- * county's FRIS layer supplies the cross-reference.
+ * NC FRIS (fris.nc.gov) data is read through the county's hosted FRIS layer
+ * (51); this module does not query fris.nc.gov directly. The state site is
+ * cited as the official place to verify the result.
  *
  * Latency/failure policy: each upstream call has an explicit timeout and is
  * retried once; failures degrade to `unavailable`, never to fake data.

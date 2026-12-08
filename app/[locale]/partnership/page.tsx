@@ -3,7 +3,8 @@ import { setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import LeadForm from "@/components/LeadForm";
 import { DataTable } from "@/components/ui/primitives";
-import { canonicalPath } from "@/lib/utils";
+import { canonicalPath, languageAlternates } from "@/lib/utils";
+import { socialMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -16,16 +17,18 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   return {
+    ...socialMetadata({
+      title: "Placements and partnership",
+      description: "Flat-fee directory placements for local businesses, and acquisition or partnership inquiries for the site itself.",
+      path: "/partnership",
+      locale,
+    }),
     title: "Placements and partnership",
     description:
       "Flat-fee directory placements for local businesses, and acquisition or partnership inquiries for the site itself.",
     alternates: {
       canonical: canonicalPath("/partnership", locale),
-      languages: {
-        en: "/partnership",
-        es: "/es/partnership",
-        "x-default": "/partnership",
-      },
+      languages: languageAlternates("/partnership"),
     },
   };
 }

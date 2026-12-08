@@ -141,6 +141,32 @@ function sqlStr(value: string): string {
   return value.replace(/'/g, "''");
 }
 
+/** Max address length accepted, matching the `/api/geocode` boundary. */
+const MAX_ADDRESS_LENGTH = 200;
+
+/**
+ * Sanitize an address before it reaches an ArcGIS `where` clause.
+ *
+ * The matched address can originate from a public `?address=` query
+ * parameter, so it is untrusted input. `sqlStr()` already prevents breaking
+ * out of a string literal, but the LIKE patterns below would still treat `%`
+ * and `_` as wildcards — widening a query enough to match the wrong parcel,
+ * which is exactly the silent-wrong-property failure the honesty contract
+ * forbids. Real street addresses never contain these characters, so they are
+ * removed along with control and non-address punctuation.
+ *
+ * Characters kept: letters, digits, space, and the punctuation that actually
+ * appears in situs addresses (`.` `-` `/` `#` `&` `'` `,`).
+ */
+export function sanitizeAddressInput(raw: string): string {
+  return raw
+    .slice(0, MAX_ADDRESS_LENGTH)
+    // Deliberately NOT `\w`: it includes `_`, which is a LIKE wildcard.
+    .replace(/[^A-Za-z0-9\s.,#&'/-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 /**
  * Street-suffix forms → one canonical abbreviation, so "STREET"/"ST",
  * "BOULEVARD"/"BLVD", "AVENUE"/"AVE" etc. compare equal regardless of which
@@ -258,7 +284,9 @@ export function matchCountyAddress(
 async function parcelByAddress(
   matchedAddress: string
 ): Promise<ParcelLookup> {
-  const street = matchedAddress.split(",")[0]?.trim().toUpperCase();
+  const street = sanitizeAddressInput(
+    matchedAddress.split(",")[0] ?? ""
+  ).toUpperCase();
   if (!street) return { kind: "no-match" };
 
   type AddressRow = { pinnum: string; full: string };

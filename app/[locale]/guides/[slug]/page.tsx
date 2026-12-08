@@ -12,12 +12,14 @@ import {
   GUIDE_CATEGORY_LABELS,
   GUIDE_DISCLAIMER,
   getGuide,
+  guideLastReviewed,
   relatedGuidesFor,
   sectionId,
 } from "@/lib/content/guides";
 import { getNeighborhood } from "@/lib/content/neighborhoods";
 import { breadcrumbSchema, graph, guideSchema } from "@/lib/schema";
-import { canonicalPath } from "@/lib/utils";
+import { canonicalPath, languageAlternates } from "@/lib/utils";
+import { socialMetadata } from "@/lib/seo";
 
 export const dynamicParams = false;
 
@@ -43,15 +45,17 @@ export async function generateMetadata({
   const description = (esBody?.answer ?? guide.answer).slice(0, 300);
 
   return {
+    ...socialMetadata({
+      title,
+      description,
+      path: `/guides/${slug}`,
+      locale,
+    }),
     title,
     description,
     alternates: {
       canonical: canonicalPath(`/guides/${slug}`, locale),
-      languages: {
-        en: `/guides/${slug}`,
-        es: `/es/guides/${slug}`,
-        "x-default": `/guides/${slug}`,
-      },
+      languages: languageAlternates(`/guides/${slug}`),
     },
   };
 }
@@ -94,9 +98,9 @@ export default async function GuidePage({
           ]),
           guideSchema({
             headline: title,
-            description: guide.answer.slice(0, 300),
+            description: (body ? body.answer : guide.answer).slice(0, 300),
             path: `/guides/${guide.slug}`,
-            dateModified: new Date().toISOString().slice(0, 10),
+            dateModified: guideLastReviewed(guide),
             inLanguage: body ? "es" : "en",
           }),
         ])}

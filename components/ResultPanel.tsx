@@ -1,5 +1,3 @@
-"use client";
-
 import type { LookupPanelResult } from "@/lib/lookup";
 
 export interface PanelSpec {

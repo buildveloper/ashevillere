@@ -5,8 +5,14 @@ import { routing } from "@/i18n/routing";
 import JsonLd from "@/components/seo/JsonLd";
 import SourceCitationCard from "@/components/SourceCitationCard";
 import { DATA_SOURCES } from "@/lib/sources";
-import { breadcrumbSchema, graph, organizationSchema } from "@/lib/schema";
-import { canonicalPath } from "@/lib/utils";
+import {
+  breadcrumbSchema,
+  datasetSchema,
+  graph,
+  organizationSchema,
+} from "@/lib/schema";
+import { canonicalPath, languageAlternates } from "@/lib/utils";
+import { socialMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -19,16 +25,18 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   return {
+    ...socialMetadata({
+      title: "Methodology and data sources",
+      description: "Every dataset behind the AshevilleRE address lookup, how each classification is made, what the tool refuses to guess, and the privacy model for lookup data.",
+      path: "/methodology",
+      locale,
+    }),
     title: "Methodology and data sources",
     description:
       "Every dataset behind the AshevilleRE address lookup, how each classification is made, what the tool refuses to guess, and the privacy model for lookup data.",
     alternates: {
       canonical: canonicalPath("/methodology", locale),
-      languages: {
-        en: "/methodology",
-        es: "/es/methodology",
-        "x-default": "/methodology",
-      },
+      languages: languageAlternates("/methodology"),
     },
   };
 }
@@ -78,6 +86,56 @@ export default async function MethodologyPage({
             { name: "Methodology", path: "/methodology" },
           ]),
           organizationSchema(),
+          // One Dataset per source actually listed below — the most literal
+          // answer to "what data backs this?", and the schema type answer
+          // engines and dataset search consume.
+          ...[
+            {
+              name: "FEMA National Flood Hazard Layer",
+              description:
+                "Effective FEMA flood hazard zones for a point, with zone code and Special Flood Hazard Area status.",
+              url: "https://www.fema.gov/flood-maps/national-flood-hazard-layer",
+              creator: "Federal Emergency Management Agency",
+              lastUpdated: "Current effective FIRMs",
+              variables: ["Flood zone code", "Special Flood Hazard Area"],
+            },
+            {
+              name: "Buncombe County GIS",
+              description:
+                "County parcel, zoning, DFIRM/FRIS flood layer, and Accela address and Helene damage records.",
+              url: "https://gis.buncombecounty.org",
+              creator: "Buncombe County, NC",
+              lastUpdated: "County-maintained",
+              variables: [
+                "Zoning district",
+                "Jurisdiction",
+                "Parcel number",
+                "Helene damage record",
+              ],
+            },
+            {
+              name: "U.S. Census Bureau Geocoder",
+              description:
+                "Address-to-coordinate resolution used to place a lookup point before any panel queries.",
+              url: "https://geocoding.geo.census.gov",
+              creator: "U.S. Census Bureau",
+              lastUpdated: "Continuously updated",
+              variables: ["Address coordinates", "ZIP code"],
+            },
+            {
+              name: "Buncombe County school district boundaries",
+              description:
+                "County school-district polygons carrying elementary, intermediate, middle, and high attendance assignments.",
+              url: "https://gis.ashevillenc.gov/server/rest/services/Boundaries/BuncombeCountySchoolDistricts/FeatureServer/8",
+              creator: "Buncombe County via City of Asheville GIS",
+              lastUpdated: "City-maintained mirror",
+              variables: [
+                "Elementary attendance zone",
+                "Middle attendance zone",
+                "High attendance zone",
+              ],
+            },
+          ].map((source) => datasetSchema(source)),
         ])}
       />
       <main className="mx-auto w-full max-w-4xl px-6 pb-24 pt-32">

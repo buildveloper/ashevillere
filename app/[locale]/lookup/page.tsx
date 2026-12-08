@@ -7,7 +7,8 @@ import JsonLd from "@/components/seo/JsonLd";
 import LanguageNotice from "@/components/LanguageNotice";
 import { faqsFor } from "@/lib/content/faqs";
 import { breadcrumbSchema, faqPageSchema, graph, serviceSchema } from "@/lib/schema";
-import { canonicalPath } from "@/lib/utils";
+import { canonicalPath, languageAlternates } from "@/lib/utils";
+import { socialMetadata } from "@/lib/seo";
 
 /**
  * /lookup — the deep-linkable address lookup.
@@ -34,12 +35,18 @@ export async function generateMetadata({
   );
 
   return {
+    ...socialMetadata({
+      title: "Address lookup — flood, STR, and recovery for any Buncombe County address",
+      description: "Look up any Buncombe County address for its FEMA flood zone, short-term rental eligibility, Hurricane Helene recovery context, and school assignment. Free, no account required, every result cited.",
+      path: "/lookup",
+      locale,
+    }),
     title: "Address lookup — flood, STR, and recovery for any Buncombe County address",
     description:
       "Look up any Buncombe County address for its FEMA flood zone, short-term rental eligibility, Hurricane Helene recovery context, and school assignment. Free, no account required, every result cited.",
     alternates: {
       canonical: canonicalPath("/lookup", locale),
-      languages: { en: "/lookup", es: "/es/lookup", "x-default": "/lookup" },
+      languages: languageAlternates("/lookup"),
     },
     ...(hasAddressParams ? { robots: { index: false, follow: true } } : {}),
   };

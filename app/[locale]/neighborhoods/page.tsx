@@ -5,7 +5,8 @@ import { routing } from "@/i18n/routing";
 import JsonLd from "@/components/seo/JsonLd";
 import { NEIGHBORHOODS, neighborhoodsByRegion } from "@/lib/content/neighborhoods";
 import { breadcrumbSchema, graph, itemListSchema } from "@/lib/schema";
-import { canonicalPath } from "@/lib/utils";
+import { canonicalPath, languageAlternates } from "@/lib/utils";
+import { socialMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -18,12 +19,18 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   return {
+    ...socialMetadata({
+      title: "Buncombe County neighborhoods and areas",
+      description: "Hand-written guides to the neighborhoods and communities of Buncombe County, NC — housing stock, walkability, flood exposure, and the short-term rental rules that apply to each.",
+      path: "/neighborhoods",
+      locale,
+    }),
     title: "Buncombe County neighborhoods and areas",
     description:
       "Hand-written guides to the neighborhoods and communities of Buncombe County, NC — housing stock, walkability, flood exposure, and the short-term rental rules that apply to each.",
     alternates: {
       canonical: canonicalPath("/neighborhoods", locale),
-      languages: { en: "/neighborhoods", es: "/es/neighborhoods", "x-default": "/neighborhoods" },
+      languages: languageAlternates("/neighborhoods"),
     },
   };
 }

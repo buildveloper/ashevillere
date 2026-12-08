@@ -17,13 +17,14 @@ import {
 } from "@/lib/content/neighborhoods";
 import { getGuide } from "@/lib/content/guides";
 import { neighborhoodView } from "@/lib/maps";
-import { canonicalPath } from "@/lib/utils";
+import { canonicalPath, languageAlternates } from "@/lib/utils";
 import {
   breadcrumbSchema,
   faqPageSchema,
   graph,
   placeSchema,
 } from "@/lib/schema";
+import { socialMetadata } from "@/lib/seo";
 
 export const dynamicParams = false;
 
@@ -42,15 +43,17 @@ export async function generateMetadata({
   const n = getNeighborhood(slug);
   if (!n) return {};
   return {
+    ...socialMetadata({
+      title: `${n.name}, Asheville NC — neighborhood guide`,
+      description: n.summary,
+      path: `/neighborhoods/${slug}`,
+      locale,
+    }),
     title: `${n.name}, Asheville NC — neighborhood guide`,
     description: n.summary,
     alternates: {
       canonical: canonicalPath(`/neighborhoods/${slug}`, locale),
-      languages: {
-        en: `/neighborhoods/${slug}`,
-        es: `/es/neighborhoods/${slug}`,
-        "x-default": `/neighborhoods/${slug}`,
-      },
+      languages: languageAlternates(`/neighborhoods/${slug}`),
     },
   };
 }

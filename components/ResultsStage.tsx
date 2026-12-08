@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "@/i18n/navigation";
 import type { GeocodeResult } from "@/lib/geocode";
 import { lookupFailurePanels, type LookupResult, type PanelStatus } from "@/lib/lookup";
+import { slugifyAddress } from "@/lib/content/properties";
 import ResultPanel, { type PanelSpec } from "./ResultPanel";
 import LeadForm from "./LeadForm";
 
@@ -206,6 +208,18 @@ export default function ResultsStage({
           headingOverride="Get the details on this address"
         />
       </div>
+
+      {result.matchedAddress && (
+        <p className="mt-8 font-mono text-[11px] leading-relaxed text-muted">
+          <Link
+            href={`/property/${slugifyAddress(result.matchedAddress)}`}
+            className="text-river transition-colors hover:text-ink"
+          >
+            SHAREABLE PAGE FOR THIS ADDRESS ↗
+          </Link>{" "}
+          — the same four checks on a permanent URL.
+        </p>
+      )}
     </div>
   );
 }

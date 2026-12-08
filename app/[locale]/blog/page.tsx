@@ -3,7 +3,7 @@ import { setRequestLocale } from "next-intl/server";
 import Link from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import JsonLd from "@/components/seo/JsonLd";
-import { canonicalPath } from "@/lib/utils";
+import { canonicalPath, languageAlternates } from "@/lib/utils";
 import {
   BLOG_POSTS,
   CATEGORY_LABELS,
@@ -11,6 +11,7 @@ import {
   type BlogCategory,
 } from "@/lib/content/blog";
 import { breadcrumbSchema, graph, itemListSchema } from "@/lib/schema";
+import { socialMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -23,12 +24,18 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   return {
+    ...socialMetadata({
+      title: "Field notes — flood, STR rules, and the Asheville market",
+      description: "Plain-language notes on Buncombe County flood zones, short-term rental rules, property tax, and Hurricane Helene recovery — every claim sourced.",
+      path: "/blog",
+      locale,
+    }),
     title: "Field notes — flood, STR rules, and the Asheville market",
     description:
       "Plain-language notes on Buncombe County flood zones, short-term rental rules, property tax, and Hurricane Helene recovery — every claim sourced.",
     alternates: {
       canonical: canonicalPath("/blog", locale),
-      languages: { en: "/blog", es: "/es/blog", "x-default": "/blog" },
+      languages: languageAlternates("/blog"),
     },
   };
 }

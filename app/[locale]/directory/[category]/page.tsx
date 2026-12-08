@@ -15,7 +15,8 @@ import {
   type ProviderCategory,
 } from "@/lib/directory";
 import { breadcrumbSchema, graph, itemListSchema } from "@/lib/schema";
-import { canonicalPath } from "@/lib/utils";
+import { canonicalPath, languageAlternates } from "@/lib/utils";
+import { socialMetadata } from "@/lib/seo";
 
 const CATEGORIES: ProviderCategory[] = [
   "agent",
@@ -46,15 +47,17 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: "directory" });
   const label = t(`category.${category}` as never);
   return {
+    ...socialMetadata({
+      title: `${label} in Buncombe County`,
+      description: `${label} working in Buncombe County, NC. Independent businesses, with paid placements clearly labeled. AshevilleRE is not a brokerage and takes no fee per lead or per transaction.`,
+      path: `/directory/${category}`,
+      locale,
+    }),
     title: `${label} in Buncombe County`,
     description: `${label} working in Buncombe County, NC. Independent businesses, with paid placements clearly labeled. AshevilleRE is not a brokerage and takes no fee per lead or per transaction.`,
     alternates: {
       canonical: canonicalPath(`/directory/${category}`, locale),
-      languages: {
-        en: `/directory/${category}`,
-        es: `/es/directory/${category}`,
-        "x-default": `/directory/${category}`,
-      },
+      languages: languageAlternates(`/directory/${category}`),
     },
   };
 }

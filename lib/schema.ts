@@ -9,9 +9,14 @@
  *      be cross-referenced by search engines and answer engines.
  */
 
+import { routing } from "../i18n/routing";
+
 const SITE = "https://ashevillere.com";
 
 export const SITE_URL = SITE;
+
+/** Every locale the site publishes, shared with the routing config. */
+const SITE_LANGUAGES: readonly string[] = routing.locales;
 
 export interface JsonLdNode {
   "@context"?: string;
@@ -69,7 +74,7 @@ export function websiteSchema(): JsonLdNode {
     url: SITE,
     name: "AshevilleRE",
     publisher: { "@id": `${SITE}/#organization` },
-    inLanguage: ["en", "es"],
+    inLanguage: SITE_LANGUAGES,
     potentialAction: {
       "@type": "SearchAction",
       target: {
@@ -153,7 +158,8 @@ export function guideSchema(input: {
   headline: string;
   description: string;
   path: string;
-  dateModified: string;
+  /** ISO date, or null when no cited source carries a real date. */
+  dateModified: string | null;
   inLanguage?: string;
 }): JsonLdNode {
   return {
@@ -162,8 +168,14 @@ export function guideSchema(input: {
     headline: input.headline,
     description: input.description,
     url: absolute(input.path),
-    datePublished: input.dateModified,
-    dateModified: input.dateModified,
+    // Omitted rather than defaulted to the build time: a date that changes on
+    // every deploy regardless of content is a false freshness signal.
+    ...(input.dateModified
+      ? {
+          datePublished: input.dateModified,
+          dateModified: input.dateModified,
+        }
+      : {}),
     inLanguage: input.inLanguage ?? "en",
     author: { "@id": `${SITE}/#organization` },
     publisher: { "@id": `${SITE}/#organization` },
@@ -233,9 +245,12 @@ export function localBusinessSchema(input: {
   telephone?: string | null;
   url?: string | null;
 }): JsonLdNode {
+  // A real estate agent is a distinct schema.org type from a generic
+  // LocalBusiness; claiming the vague type loses the industry signal.
+  const type = input.category === "agent" ? "RealEstateAgent" : "LocalBusiness";
   return {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
+    "@type": type,
     "@id": absolute(input.path),
     name: input.name,
     description: input.description,
@@ -252,6 +267,83 @@ export function localBusinessSchema(input: {
       name: "Buncombe County, North Carolina",
     },
     parentOrganization: { "@id": `${SITE}/#organization` },
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Web page                                                            */
+/* ------------------------------------------------------------------ */
+
+/**
+ * A WebPage node for a single route.
+ *
+ * Carries the two things the site-wide graph cannot express per page: which
+ * URL this specific document is, and what language it is written in. On a
+ * bilingual site, `inLanguage` is how a crawler distinguishes /es/x from /x
+ * without inferring it from the visible copy.
+ */
+export function webPageSchema(input: {
+  path: string;
+  locale: string;
+  name: string;
+  description: string;
+}): JsonLdNode {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": absolute(input.path),
+    url: absolute(input.path),
+    name: input.name,
+    description: input.description,
+    inLanguage: input.locale,
+    isPartOf: { "@id": `${SITE}/#website` },
+    publisher: { "@id": `${SITE}/#organization` },
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Datasets (the public records the lookup reads)                      */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Dataset markup for one public record source.
+ *
+ * This is the most literal possible answer to "what data powers this?", and
+ * it is exactly the shape answer engines and dataset search consume. Only
+ * describe sources the methodology page actually lists, and keep
+ * `isAccessibleForFree` true — every one of them is, which is the site's
+ * whole premise.
+ */
+export function datasetSchema(input: {
+  name: string;
+  description: string;
+  url: string;
+  creator: string;
+  /** Human-readable freshness note, matching the visible citation. */
+  lastUpdated: string;
+  /** What the dataset is measured over, e.g. "Flood zone designation". */
+  variables: string[];
+}): JsonLdNode {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: input.name,
+    description: input.description,
+    url: input.url,
+    creator: {
+      "@type": "Organization",
+      name: input.creator,
+    },
+    isAccessibleForFree: true,
+    spatialCoverage: {
+      "@type": "AdministrativeArea",
+      name: "Buncombe County, North Carolina",
+    },
+    variableMeasured: input.variables,
+    // A prose freshness note, not a fake ISO date: these sources publish
+    // their own cadence ("Continuously updated", "County-maintained").
+    ...(input.lastUpdated ? { version: input.lastUpdated } : {}),
+    isPartOf: { "@id": `${SITE}/#website` },
   };
 }
 

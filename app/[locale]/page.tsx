@@ -14,7 +14,7 @@ import { routing } from "@/i18n/routing";
 import { NEIGHBORHOODS, REGION_LABELS } from "@/lib/content/neighborhoods";
 import { GUIDES } from "@/lib/content/guides";
 import { faqsFor } from "@/lib/content/faqs";
-import { canonicalPath } from "@/lib/utils";
+import { canonicalPath, languageAlternates } from "@/lib/utils";
 import {
   faqPageSchema,
   graph,
@@ -22,6 +22,7 @@ import {
   serviceSchema,
   websiteSchema,
 } from "@/lib/schema";
+import { socialMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -35,15 +36,19 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "meta" });
   return {
-    title: `${t("siteName")} — ${t("tagline")}`,
+    ...socialMetadata({
+      title: `${t("siteName")} — ${t("tagline")}`,
+      description: t("defaultDescription"),
+      path: "/",
+      locale,
+    }),
+    // `absolute` bypasses the layout's "%s — AshevilleRE" template;
+    // without it the <title> renders the brand twice.
+    title: { absolute: `${t("siteName")} — ${t("tagline")}` },
     description: t("defaultDescription"),
     alternates: {
       canonical: canonicalPath("/", locale),
-      languages: {
-        en: "/",
-        es: "/es",
-        "x-default": "/",
-      },
+      languages: languageAlternates("/"),
     },
   };
 }

@@ -10,16 +10,7 @@ import ResultsSkeleton from "./ResultsSkeleton";
 import AffiliateInline from "@/components/monetization/AffiliateInline";
 import LeadForm from "./LeadForm";
 import type { GeocodeResult } from "@/lib/geocode";
-
-/** Neighborhood hints keyed by ZIP. Ambiguous ZIPs intentionally omitted. */
-const ZIP_HINTS: Record<string, { slug: string; name: string }> = {
-  "28711": { slug: "black-mountain", name: "Black Mountain" },
-  "28787": { slug: "weaverville", name: "Weaverville" },
-  "28778": { slug: "swannanoa", name: "Swannanoa" },
-  "28730": { slug: "fairview", name: "Fairview" },
-  "28704": { slug: "arden", name: "Arden" },
-  "28715": { slug: "enka-candler", name: "Enka-Candler" },
-};
+import { neighborhoodForZip } from "@/lib/content/neighborhoods";
 
 function resultFromParams(
   lat: string | null,
@@ -70,7 +61,7 @@ export default function LookupExperience() {
   }, []);
 
   const neighborhood = useMemo(
-    () => (result?.zip ? ZIP_HINTS[result.zip] : undefined),
+    () => neighborhoodForZip(result?.zip),
     [result?.zip]
   );
 

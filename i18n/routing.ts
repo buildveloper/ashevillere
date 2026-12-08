@@ -24,5 +24,5 @@ export const LOCALE_LABELS: Record<Locale, string> = {
 };
 
 export function isLocale(value: string | undefined): value is Locale {
-  return value === "en" || value === "es";
+  return (routing.locales as readonly string[]).includes(value ?? "");
 }

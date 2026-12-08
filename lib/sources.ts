@@ -34,7 +34,7 @@ export const DATA_SOURCES: DataSource[] = [
     org: "State of North Carolina",
     url: "https://fris.nc.gov",
     updated: "State-maintained",
-    role: "State floodplain mapping cross-reference for the flood panel — often more current or granular than the federal layer alone.",
+    role: "State floodplain mapping, read through Buncombe County's hosted FRIS layer (cross-referenced in the flood panel). fris.nc.gov is the official place to verify the result directly.",
   },
   {
     name: "Buncombe County GIS",

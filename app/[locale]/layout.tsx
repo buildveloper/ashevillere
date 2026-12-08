@@ -63,13 +63,15 @@ export async function generateMetadata({
       apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
     },
     manifest: "/site.webmanifest",
+    // `url`, `title` and `description` are intentionally absent here: Next
+    // merges a layout's openGraph into every child route, so a value set at
+    // this level becomes the value on every page (every share resolved to the
+    // homepage). Each page supplies its own via socialMetadata() in
+    // lib/seo.ts. Only site-wide identity fields belong here.
     openGraph: {
       type: "website",
-      url: "/",
       siteName: "AshevilleRE",
       locale: locale === "es" ? "es_US" : "en_US",
-      title: `${t("siteName")} — ${t("tagline")}`,
-      description: t("defaultDescription"),
       images: [
         {
           url: "/og/og-image.png",
@@ -81,9 +83,11 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: `${t("siteName")} — ${t("tagline")}`,
-      description: t("defaultDescription"),
-      images: ["/og/og-image.png"],
+    },
+    alternates: {
+      types: {
+        "application/rss+xml": "/blog/feed.xml",
+      },
     },
   };
 }

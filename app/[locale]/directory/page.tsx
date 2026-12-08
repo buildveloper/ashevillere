@@ -5,13 +5,14 @@ import { routing } from "@/i18n/routing";
 import JsonLd from "@/components/seo/JsonLd";
 import { Disclosure } from "@/components/ui/primitives";
 import { loadProviders } from "@/lib/directory-data";
-import { canonicalPath } from "@/lib/utils";
+import { canonicalPath, languageAlternates } from "@/lib/utils";
 import {
   DIRECTORY_DISCLOSURE,
   categoryHasProviders,
   type ProviderCategory,
 } from "@/lib/directory";
 import { breadcrumbSchema, graph, itemListSchema } from "@/lib/schema";
+import { socialMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -24,12 +25,18 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   return {
+    ...socialMetadata({
+      title: "Buncombe County real estate and home service directory",
+      description: "Independent agents, home inspectors, insurers, lenders, attorneys, title companies, movers, and contractors working in Buncombe County, NC. Paid placements are labeled.",
+      path: "/directory",
+      locale,
+    }),
     title: "Buncombe County real estate and home service directory",
     description:
       "Independent agents, home inspectors, insurers, lenders, attorneys, title companies, movers, and contractors working in Buncombe County, NC. Paid placements are labeled.",
     alternates: {
       canonical: canonicalPath("/directory", locale),
-      languages: { en: "/directory", es: "/es/directory", "x-default": "/directory" },
+      languages: languageAlternates("/directory"),
     },
   };
 }

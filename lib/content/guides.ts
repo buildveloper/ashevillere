@@ -976,6 +976,38 @@ export function getGuide(slug: string): Guide | undefined {
   return GUIDES.find((g) => g.slug === slug);
 }
 
+/**
+ * The newest date any cited source carries, as an ISO date — the honest
+ * "last reviewed" value for a guide.
+ *
+ * Source dates are stored as prose ("As of December 2026",
+ * "County-maintained"), not ISO timestamps, so this parses only the entries
+ * that state a month and year and represents them at month granularity
+ * ("2026-12"). It never fills in a day the source didn't state, and returns
+ * null when no source carries a date at all — the caller then omits the field
+ * rather than inventing one. Using the build time instead would emit a
+ * dateModified that changes on every deploy regardless of whether the content
+ * changed, which search engines learn to discount.
+ */
+export function guideLastReviewed(guide: Guide): string | null {
+  const MONTHS = [
+    "january", "february", "march", "april", "may", "june",
+    "july", "august", "september", "october", "november", "december",
+  ];
+
+  const found: string[] = [];
+  for (const source of guide.sources) {
+    const match = /([A-Za-z]+)\s+(\d{4})/.exec(source.lastUpdated);
+    if (!match) continue;
+    const month = MONTHS.indexOf(match[1].toLowerCase()) + 1;
+    if (month === 0) continue;
+    found.push(`${match[2]}-${String(month).padStart(2, "0")}`);
+  }
+  if (found.length === 0) return null;
+  found.sort();
+  return found[found.length - 1];
+}
+
 /** Guides sharing a category, excluding the given slug. */
 export function relatedGuidesFor(guide: Guide): Guide[] {
   const explicit = (guide.relatedGuides ?? [])

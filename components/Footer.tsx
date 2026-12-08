@@ -1,11 +1,18 @@
 import Link from "@/i18n/navigation";
+import { getTranslations } from "next-intl/server";
 import NewsletterForm from "@/components/NewsletterForm";
 
 /**
  * Footer — sources, methodology link, newsletter, and the required public-data
  * and affiliate disclaimers (AGENTS.md hard constraints).
+ *
+ * Server component: translations resolve per request from the active locale,
+ * so the Spanish footer no longer falls back to the English copy.
  */
-export default function Footer() {
+export default async function Footer() {
+  const t = await getTranslations("footer");
+  const tn = await getTranslations("nav");
+
   return (
     <footer className="border-t border-line bg-surface">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-6 py-14 md:grid-cols-4">
@@ -14,9 +21,7 @@ export default function Footer() {
             Asheville<span className="text-contour">RE</span>
           </p>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-secondary">
-            Property truth for Buncombe County, NC — flood risk, STR
-            eligibility, Helene recovery context, and school assignment from
-            free public records.
+            {t("tagline")}
           </p>
           <div className="mt-5 max-w-sm">
             <NewsletterForm />
@@ -25,7 +30,7 @@ export default function Footer() {
 
         <div>
           <p className="font-mono text-[11px] tracking-[0.18em] text-muted uppercase">
-            Data sources
+            {t("sourcesHeading")}
           </p>
           <ul className="mt-4 space-y-2 text-sm text-secondary">
             <li>
@@ -73,47 +78,47 @@ export default function Footer() {
 
         <div>
           <p className="font-mono text-[11px] tracking-[0.18em] text-muted uppercase">
-            About
+            {t("aboutHeading")}
           </p>
           <ul className="mt-4 space-y-2 text-sm text-secondary">
             <li>
               <Link href="/neighborhoods" className="transition-colors hover:text-ink">
-                Neighborhoods
+                {tn("neighborhoods")}
               </Link>
             </li>
             <li>
               <Link href="/guides" className="transition-colors hover:text-ink">
-                Guides
+                {tn("guides")}
               </Link>
             </li>
             <li>
               <Link href="/directory" className="transition-colors hover:text-ink">
-                Directory
+                {tn("directory")}
               </Link>
             </li>
             <li>
               <Link href="/methodology" className="transition-colors hover:text-ink">
-                Methodology &amp; sources
+                {t("methodology")}
               </Link>
             </li>
             <li>
               <Link href="/about" className="transition-colors hover:text-ink">
-                About
+                {t("about")}
               </Link>
             </li>
             <li>
               <Link href="/contact" className="transition-colors hover:text-ink">
-                Contact
+                {t("contact")}
               </Link>
             </li>
             <li>
               <Link href="/privacy" className="transition-colors hover:text-ink">
-                Privacy
+                {t("privacy")}
               </Link>
             </li>
             <li>
               <Link href="/terms" className="transition-colors hover:text-ink">
-                Terms
+                {t("terms")}
               </Link>
             </li>
           </ul>
@@ -123,29 +128,20 @@ export default function Footer() {
       <div className="border-t border-line">
         <div className="mx-auto w-full max-w-6xl px-6 py-6">
           <p className="max-w-3xl text-xs leading-relaxed text-muted">
-            Disclaimer: AshevilleRE is an independent, unofficial tool that
-            surfaces public records from FEMA, Buncombe County, the State of
-            North Carolina, and the U.S. Census Bureau. Data is provided “as
-            is” for informational purposes and may not reflect the most recent
-            official determinations. Always verify with the cited official
-            sources before making decisions about a property. Nothing here is
-            legal, insurance, or financial advice.
+            {t("disclaimer")}
           </p>
           <p className="mt-3 max-w-3xl text-xs leading-relaxed text-muted">
-            AshevilleRE is not a real estate brokerage and does not list, sell,
-            or negotiate property. Some outbound links are affiliate links and
-            some placements are paid; both are labeled where they appear.
+            {t("notBrokerage")} {t("affiliateDisclosure")}
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className="font-mono text-[11px] text-muted">
-              © {new Date().getFullYear()} AshevilleRE · Buncombe County, NC ·
-              Built on free public data
+              © {new Date().getFullYear()} AshevilleRE · {t("rights")}
             </p>
             <Link
               href="/partnership"
               className="font-mono text-[10px] text-muted transition-colors hover:text-ink"
             >
-              Partnership &amp; acquisition inquiries
+              {t("partnership")}
             </Link>
           </div>
         </div>

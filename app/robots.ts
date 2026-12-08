@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { routing } from "@/i18n/routing";
 
 /**
  * robots.txt
@@ -12,7 +13,14 @@ import type { MetadataRoute } from "next";
  * engine is distribution, not a threat.
  */
 export default function robots(): MetadataRoute.Robots {
-  const disallow = ["/login", "/admin", "/api/", "/go/", "/newsletter/"];
+  // Auth-gated and contentless surfaces, listed for every locale so a new
+  // locale cannot expose a crawlable /xx/admin or /xx/login.
+  const PRIVATE_PATHS = ["/login", "/admin", "/api/", "/go/", "/newsletter/"];
+  const disallow = routing.locales.flatMap((locale) =>
+    PRIVATE_PATHS.map((path) =>
+      locale === routing.defaultLocale ? path : `/${locale}${path}`
+    )
+  );
 
   return {
     rules: [

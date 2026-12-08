@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/navigation";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import ThemeToggle from "./ThemeToggle";
 import LogoMark from "./LogoMark";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -12,6 +13,7 @@ import LanguageSwitcher from "./LanguageSwitcher";
  * never collides with it.
  */
 export default function Nav() {
+  const t = useTranslations("nav");
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -34,7 +36,7 @@ export default function Nav() {
         <Link
           href="/"
           className="group flex items-center gap-2.5"
-          aria-label="AshevilleRE home"
+          aria-label={t("home")}
         >
           <LogoMark className="h-7 w-7 shrink-0 transition-transform duration-300 group-hover:rotate-6" />
           <span className="font-display text-lg font-medium tracking-tight text-ink">
@@ -42,30 +44,30 @@ export default function Nav() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-7 md:flex" aria-label={t("primary")}>
           <Link
             href="/neighborhoods"
             className="text-sm text-secondary transition-colors hover:text-ink"
           >
-            Neighborhoods
+            {t("neighborhoods")}
           </Link>
           <Link
             href="/guides"
             className="text-sm text-secondary transition-colors hover:text-ink"
           >
-            Guides
+            {t("guides")}
           </Link>
           <Link
             href="/directory"
             className="text-sm text-secondary transition-colors hover:text-ink"
           >
-            Directory
+            {t("directory")}
           </Link>
           <Link
             href="/blog"
             className="text-sm text-secondary transition-colors hover:text-ink"
           >
-            Field notes
+            {t("fieldNotes")}
           </Link>
         </nav>
 
@@ -76,14 +78,14 @@ export default function Nav() {
             href="/#lookup"
             className="hidden rounded-full bg-brand px-4 py-2 text-sm font-medium text-card transition-colors duration-200 hover:bg-brand-hover sm:block"
           >
-            Look up an address
+            {t("lookup")}
           </Link>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls="mobile-nav"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? t("closeMenu") : t("openMenu")}
             className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-ink md:hidden"
           >
             <span aria-hidden="true" className="font-mono text-sm">
@@ -96,16 +98,16 @@ export default function Nav() {
       {open && (
         <nav
           id="mobile-nav"
-          aria-label="Mobile"
+          aria-label={t("mobile")}
           className="border-t border-line bg-paper px-6 py-4 md:hidden"
         >
           <ul className="flex flex-col gap-3">
             {[
-              ["/neighborhoods", "Neighborhoods"],
-              ["/guides", "Guides"],
-              ["/directory", "Directory"],
-              ["/blog", "Field notes"],
-              ["/#lookup", "Look up an address"],
+              ["/neighborhoods", t("neighborhoods")],
+              ["/guides", t("guides")],
+              ["/directory", t("directory")],
+              ["/blog", t("fieldNotes")],
+              ["/#lookup", t("lookup")],
             ].map(([href, label]) => (
               <li key={href}>
                 <Link

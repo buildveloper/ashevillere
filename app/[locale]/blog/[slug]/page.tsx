@@ -7,7 +7,8 @@ import { routing } from "@/i18n/routing";
 import JsonLd from "@/components/seo/JsonLd";
 import LanguageNotice from "@/components/LanguageNotice";
 import { articleSchema, breadcrumbSchema, graph } from "@/lib/schema";
-import { canonicalPath } from "@/lib/utils";
+import { canonicalPath, languageAlternates } from "@/lib/utils";
+import { socialMetadata } from "@/lib/seo";
 
 export const dynamicParams = false;
 
@@ -29,15 +30,19 @@ export async function generateMetadata({
   const post = getPost(slug);
   if (!post) return {};
   return {
-    title: post.title,
-    description: post.excerpt,
+    ...socialMetadata({
+      title: locale === "es" && post.es ? post.es.title : post.title,
+      description: locale === "es" && post.es ? post.es.excerpt : post.excerpt,
+      path: `/blog/${slug}`,
+      locale,
+    }),
+    // A Spanish body has its own title and excerpt; falling back to the
+    // English ones would put an English <title> above Spanish content.
+    title: locale === "es" && post.es ? post.es.title : post.title,
+    description: locale === "es" && post.es ? post.es.excerpt : post.excerpt,
     alternates: {
       canonical: canonicalPath(`/blog/${slug}`, locale),
-      languages: {
-        en: `/blog/${slug}`,
-        es: `/es/blog/${slug}`,
-        "x-default": `/blog/${slug}`,
-      },
+      languages: languageAlternates(`/blog/${slug}`),
     },
   };
 }

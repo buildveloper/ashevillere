@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { routing } from "../i18n/routing";
 
 /** Merge conditional class names, letting later Tailwind utilities win. */
 export function cn(...inputs: ClassValue[]): string {
@@ -44,16 +45,22 @@ export function longDate(iso: string): string {
  */
 export function canonicalPath(path: string, locale: string): string {
   const clean = path.startsWith("/") ? path : `/${path}`;
-  if (locale === "en") return clean;
+  if (locale === routing.defaultLocale) return clean;
   return clean === "/" ? `/${locale}` : `/${locale}${clean}`;
 }
 
-/** hreflang map for a path that exists in both locales. */
+/**
+ * hreflang map for a path that exists in every locale.
+ *
+ * Derived from `routing.locales` so adding a locale cannot leave a page
+ * declaring an incomplete alternate set. `x-default` points at the default
+ * locale's URL, matching Google's guidance for a language selector.
+ */
 export function languageAlternates(path: string): Record<string, string> {
-  const clean = path.startsWith("/") ? path : `/${path}`;
-  return {
-    en: clean,
-    es: clean === "/" ? "/es" : `/es${clean}`,
-    "x-default": clean,
-  };
+  const map: Record<string, string> = {};
+  for (const locale of routing.locales) {
+    map[locale] = canonicalPath(path, locale);
+  }
+  map["x-default"] = canonicalPath(path, routing.defaultLocale);
+  return map;
 }
