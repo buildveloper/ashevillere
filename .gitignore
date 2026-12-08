@@ -55,3 +55,7 @@ dev.log
 
 # build/lint scratch logs
 b.log
+
+# skill upload artifact — generated from ashevillere-property-truth/, which is
+# the source of truth. Rebuild rather than committing a zip that can drift.
+/ashevillere-property-truth.zip

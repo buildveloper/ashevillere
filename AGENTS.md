@@ -14,7 +14,9 @@ Note: this is a ground-up rebuild from an empty scaffold. The previous codebase 
 - Run `pnpm build` before considering any task finished.
 - Run `pnpm lint` and fix errors (warnings are a judgment call).
 - If TypeScript is configured, run the typecheck script too.
-- Run `pnpm test` — 141 tests currently, all must stay green. If a change touches parcel resolution, geocoding, or any rule-based logic (flood, STR, recovery, affiliate attribution, lead routing), add or update tests in the same commit, not after.
+- Run `pnpm test` — 393 tests currently, all must stay green. If a change touches parcel resolution, geocoding, or any rule-based logic (flood, STR, recovery, affiliate attribution, lead routing), add or update tests in the same commit, not after.
+- `pnpm i18n:status` reports Spanish coverage: message-catalog key parity (fails on divergence) plus per-module content counts. Use it before and after any translation work.
+- `node ashevillere-property-truth/scripts/self-test.mjs` — 19 offline checks for the Agensi skill package. Run it after any change to the skill's `verify.mjs`. See `docs/OPERATIONS.md` for the app↔skill parity table.
 
 ## Stack and conventions
 - Next.js (App Router), TypeScript, scaffolded fresh via `create-next-app` — this is a ground-up rebuild, not an extension of prior code.

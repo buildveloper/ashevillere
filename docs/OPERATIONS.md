@@ -202,6 +202,67 @@ Neighborhoods, guides, FAQs, and blog posts live in `lib/content/*.ts` as typed 
 
 To add Spanish to a guide, populate its `es` object. Without one, the `/es` route renders the English body under a visible language notice — never a machine translation.
 
+Run `pnpm i18n:status` to see current coverage. It reports message-catalog key parity between `en.json` and `es.json` (fails the command if they diverge) and the count of content items with a Spanish body, per module. Missing content is reported as a backlog; it does not fail.
+
+The flood, STR, recovery, and schools panel copy stays English on `/es` on purpose. Those strings are the legal disclaimers and the data claims they qualify; machine- or ad-hoc translating them would misstate them. A Spanish visitor sees `LanguageNotice` on the results surface explaining the gap.
+
+---
+
+## Indexable property pages
+
+`/property/[slug]` server-renders the four panels so the data is in the HTML rather than behind an XHR. `revalidate = 21600` (6 hours) keeps it from hitting FEMA and the county GIS per request.
+
+**The indexability gate is in `lib/property-page.ts` and is not negotiable.** A page is indexable only when the geocode landed `in-scope` **and** all four panels returned `result`. Anything else renders honestly (unavailable states plus official-source links) but carries `robots: noindex, follow`. This is deliberate: submitting hundreds of 200-status pages with no substantive data is the "plausible-looking placeholder" failure the product is built against.
+
+`PROPERTIES` in `lib/content/properties.ts` ships **empty**. It controls sitemap submission, not correctness — the page gate protects indexing independently. To add an entry, verify the address first:
+
+1. Look the address up in the county's own records and confirm the parcel exists:
+   `https://gis.buncombecounty.org/arcgis/rest/services/Accela/MapServer/4/query?where=UPPER(FullAddress) LIKE '%<NUMBER> <STREET>%'&outFields=ParcelNumber,FullAddress&f=json`
+2. Run the lookup against a deployed preview and confirm all four panels report `result`, not `unavailable`.
+3. Only then add `{ slug, address, verifiedOn, officialSourceUrl }`. The `verifiedOn` date is the day you actually checked — never a placeholder.
+
+A page whose live data degrades removes itself from the index on its next revalidation. No manual cleanup needed.
+
+---
+
+## The Agensi skill package
+
+`ashevillere-property-truth/` is a standalone agent skill published on Agensi. `ashevillere-property-truth.zip` is the upload artifact (single top-level folder, `SKILL.md` at its root).
+
+It is a **port**, not a build output — `scripts/verify.mjs` is plain Node 18 with no imports and no dependencies, so it runs on a buyer's machine without this app. That duplication is the main maintenance hazard. When you change any of the following in `lib/`, change the matching logic in the skill in the same commit:
+
+| App source | Skill copy |
+|---|---|
+| `lib/flood.ts` `ZONE_LABELS`, `SFHA_ZONES` | `scripts/verify.mjs` constants + `references/flood-zones.md` |
+| `lib/str.ts` `RESORT_DISTRICTS`, `RESIDENTIAL_DISTRICTS`, `applyStrRules` | `scripts/verify.mjs` + `references/str-rules.md` |
+| `lib/recovery.ts` `streetSignature`, `matchCountyAddress`, `sanitizeAddressInput` | `scripts/verify.mjs` |
+| `lib/schools.ts` `buildSchoolMessage` | `scripts/verify.mjs` `schoolsPanel` |
+| `lib/geocode.ts` state-plane transform | `scripts/verify.mjs` inline inverse LCC |
+| `lib/sources.ts` | `references/data-sources.md` |
+
+The app is the source of truth. If they diverge, fix the skill — never the app — unless the app is wrong.
+
+Two rules the skill must never lose, because they are what make it safe:
+
+1. An HTTP 200 carrying an ArcGIS `{ error }` envelope is a **failure**, not an empty result.
+2. `%` and `_` are stripped from addresses before they reach a `where` clause; they are LIKE wildcards and would widen a match to a different parcel.
+
+Before re-uploading, from the skill directory:
+
+```bash
+node scripts/self-test.mjs      # 19 offline checks: projection + honesty rules
+```
+
+Then re-zip and confirm the archive has a single top-level folder with `SKILL.md` at its root.
+
+---
+
+## Marketplaces and directories
+
+`docs/launch-checklist.md` tracks the AI/agent directories the site and the skill are listed in, with what each requires. Update it when a listing goes live so the same directory is not submitted twice.
+
+
+
 ---
 
 ## Localization
