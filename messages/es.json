@@ -42,7 +42,56 @@
     "leadCta": "Que me conecten con un agente local",
     "directoryHeading": "Un directorio local verificado.",
     "directorySubhead": "Agentes, inspectores, aseguradoras y empresas de mudanza, incluidos solo cuando el negocio y su licencia han sido verificados. Los espacios pagados están identificados.",
-    "faqHeading": "Preguntas frecuentes."
+    "faqHeading": "Preguntas frecuentes.",
+    "whatYouGet": "Lo que obtienes",
+    "quickComparison": "Comparación rápida",
+    "comparisonHeading": "En qué se diferencian las zonas del condado.",
+    "comparisonCaption": "Zonas del condado de Buncombe de un vistazo",
+    "comparisonColumns": {
+      "area": "Zona",
+      "housing": "Vivienda",
+      "walkability": "Caminabilidad",
+      "rules": "Normas a cargo de"
+    },
+    "comparisonNote": "Solo cualitativo. Las normas de alquiler, la zonificación y la asignación escolar dependen de la parcela concreta: usa la consulta de direcciones.",
+    "area": {
+      "downtown": "Centro de Asheville",
+      "west": "West Asheville",
+      "montford": "Montford",
+      "blackMountain": "Black Mountain",
+      "weaverville": "Weaverville",
+      "swannanoa": "Swannanoa",
+      "arden": "Arden"
+    },
+    "rules": {
+      "city": "Ciudad de Asheville",
+      "blackMountain": "Pueblo de Black Mountain",
+      "weaverville": "Pueblo de Weaverville",
+      "county": "Condado de Buncombe"
+    },
+    "comparison": {
+      "downtown": "Condominios y lofts",
+      "downtownWalk": "La más alta",
+      "west": "Bungalós de los años 20 y obra nueva",
+      "westWalk": "Alta en Haywood Rd",
+      "montford": "Victoriana y Arts and Crafts",
+      "montfordWalk": "Alta hacia el centro",
+      "blackMountain": "En el pueblo y en la ladera",
+      "blackMountainWalk": "Buena en el centro",
+      "weaverville": "En el pueblo y urbanizaciones",
+      "weavervilleWalk": "Buena en el centro",
+      "swannanoa": "Vivienda mixta y más antigua",
+      "swannanoaWalk": "Baja",
+      "arden": "Urbanizaciones de los 80 a los 2000",
+      "ardenWalk": "Baja"
+    },
+    "allAreas": "Las {count} zonas",
+    "readGuide": "Leer la guía",
+    "localProfessionals": "Profesionales locales",
+    "questions": "Preguntas",
+    "methodologyEyebrow": "Metodología",
+    "methodologyBody": "Cada panel indica su conjunto de datos y la fecha de su última actualización. Si una fuente no está disponible, el panel lo dice y enlaza al registro oficial en lugar de mostrar una estimación. Lee la",
+    "methodologyLink": "metodología y las fuentes completas"
   },
   "lookup": {
     "title": "Consulta de dirección",

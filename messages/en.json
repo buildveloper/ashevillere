@@ -42,7 +42,56 @@
     "leadCta": "Get matched with a local agent",
     "directoryHeading": "A verified local directory.",
     "directorySubhead": "Agents, inspectors, insurers, and movers — listed only once the business and any license number have been checked. Paid placements are labeled.",
-    "faqHeading": "Common questions."
+    "faqHeading": "Common questions.",
+    "whatYouGet": "What you get",
+    "quickComparison": "Quick comparison",
+    "comparisonHeading": "How the parts of the county differ.",
+    "comparisonCaption": "Buncombe County areas at a glance",
+    "comparisonColumns": {
+      "area": "Area",
+      "housing": "Housing",
+      "walkability": "Walkability",
+      "rules": "Rules set by"
+    },
+    "comparisonNote": "Qualitative only. Rental rules, zoning, and school assignment all depend on the specific parcel — use the address lookup.",
+    "area": {
+      "downtown": "Downtown Asheville",
+      "west": "West Asheville",
+      "montford": "Montford",
+      "blackMountain": "Black Mountain",
+      "weaverville": "Weaverville",
+      "swannanoa": "Swannanoa",
+      "arden": "Arden"
+    },
+    "rules": {
+      "city": "City of Asheville",
+      "blackMountain": "Town of Black Mountain",
+      "weaverville": "Town of Weaverville",
+      "county": "Buncombe County"
+    },
+    "comparison": {
+      "downtown": "Condominiums and lofts",
+      "downtownWalk": "Highest",
+      "west": "1920s bungalows, infill",
+      "westWalk": "High on Haywood Rd",
+      "montford": "Victorian and Craftsman",
+      "montfordWalk": "High to downtown",
+      "blackMountain": "In-town and hillside",
+      "blackMountainWalk": "Good in town",
+      "weaverville": "In-town and subdivisions",
+      "weavervilleWalk": "Good in town",
+      "swannanoa": "Mixed, older stock",
+      "swannanoaWalk": "Low",
+      "arden": "1980s–2000s subdivisions",
+      "ardenWalk": "Low"
+    },
+    "allAreas": "All {count} areas",
+    "readGuide": "Read the guide",
+    "localProfessionals": "Local professionals",
+    "questions": "Questions",
+    "methodologyEyebrow": "Methodology",
+    "methodologyBody": "Every panel names its dataset and the date it was last updated. If a source is unreachable, the panel says so and links to the official record instead of showing an estimate. Read the full",
+    "methodologyLink": "methodology and sources"
   },
   "lookup": {
     "title": "Address lookup",

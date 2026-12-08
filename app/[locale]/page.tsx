@@ -24,6 +24,20 @@ import {
 } from "@/lib/schema";
 import { socialMetadata } from "@/lib/seo";
 
+/**
+ * Comparison table structure. Labels live in messages/home.json so the table
+ * body translates; the rows here only name which keys apply to each area.
+ */
+const COMPARISON_ROWS = [
+  { area: "area.downtown", housing: "comparison.downtown", walk: "comparison.downtownWalk", rules: "rules.city" },
+  { area: "area.west", housing: "comparison.west", walk: "comparison.westWalk", rules: "rules.city" },
+  { area: "area.montford", housing: "comparison.montford", walk: "comparison.montfordWalk", rules: "rules.city" },
+  { area: "area.blackMountain", housing: "comparison.blackMountain", walk: "comparison.blackMountainWalk", rules: "rules.blackMountain" },
+  { area: "area.weaverville", housing: "comparison.weaverville", walk: "comparison.weavervilleWalk", rules: "rules.weaverville" },
+  { area: "area.swannanoa", housing: "comparison.swannanoa", walk: "comparison.swannanoaWalk", rules: "rules.county" },
+  { area: "area.arden", housing: "comparison.arden", walk: "comparison.ardenWalk", rules: "rules.county" },
+] as const;
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
@@ -69,6 +83,7 @@ export default async function HomePage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("home");
+  const tNav = await getTranslations("nav");
   const tLookup = await getTranslations("lookup");
   const faqs = faqsFor("home");
 
@@ -133,7 +148,7 @@ export default async function HomePage({
         <section className="mx-auto w-full max-w-6xl px-6 py-20 md:py-24">
           <Reveal>
             <p className="font-mono text-[11px] tracking-[0.18em] text-muted uppercase">
-              What you get
+              {t("whatYouGet")}
             </p>
             <h2 className="mt-3 max-w-2xl font-display text-3xl font-medium leading-tight text-ink sm:text-4xl">
               {t("pillarsHeading")}
@@ -173,26 +188,31 @@ export default async function HomePage({
           <div className="mx-auto w-full max-w-6xl px-6 py-20">
             <Reveal>
               <p className="font-mono text-[11px] tracking-[0.18em] text-muted uppercase">
-                Quick comparison
+                {t("quickComparison")}
               </p>
               <h2 className="mt-3 font-display text-3xl font-medium leading-tight text-ink sm:text-4xl">
-                How the parts of the county differ.
+                {t("comparisonHeading")}
               </h2>
             </Reveal>
             <Reveal delay={0.05}>
               <DataTable
-                caption="Buncombe County areas at a glance"
-                columns={["Area", "Housing", "Walkability", "Rules set by"]}
-                rows={[
-                  ["Downtown Asheville", "Condominiums and lofts", "Highest", "City of Asheville"],
-                  ["West Asheville", "1920s bungalows, infill", "High on Haywood Rd", "City of Asheville"],
-                  ["Montford", "Victorian and Craftsman", "High to downtown", "City of Asheville"],
-                  ["Black Mountain", "In-town and hillside", "Good in town", "Town of Black Mountain"],
-                  ["Weaverville", "In-town and subdivisions", "Good in town", "Town of Weaverville"],
-                  ["Swannanoa", "Mixed, older stock", "Low", "Buncombe County"],
-                  ["Arden", "1980s–2000s subdivisions", "Low", "Buncombe County"],
+                caption={t("comparisonCaption")}
+                columns={[
+                  t("comparisonColumns.area"),
+                  t("comparisonColumns.housing"),
+                  t("comparisonColumns.walkability"),
+                  t("comparisonColumns.rules"),
                 ]}
-                note="Qualitative only. Rental rules, zoning, and school assignment all depend on the specific parcel — use the address lookup."
+                // Localized labels for the area and jurisdiction columns; the
+                // housing/walkability values come from the messages file so a
+                // Spanish reader does not get an English table body.
+                rows={COMPARISON_ROWS.map((row) => [
+                  t(row.area as never),
+                  t(row.housing as never),
+                  t(row.walk as never),
+                  t(row.rules as never),
+                ])}
+                note={t("comparisonNote")}
               />
             </Reveal>
           </div>
@@ -202,7 +222,7 @@ export default async function HomePage({
         <section className="mx-auto w-full max-w-6xl px-6 py-20 md:py-24">
           <Reveal>
             <p className="font-mono text-[11px] tracking-[0.18em] text-muted uppercase">
-              Neighborhoods
+              {tNav("neighborhoods")}
             </p>
             <h2 className="mt-3 max-w-2xl font-display text-3xl font-medium leading-tight text-ink sm:text-4xl">
               {t("neighborhoodsHeading")}
@@ -234,7 +254,7 @@ export default async function HomePage({
               href="/neighborhoods"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-river transition-colors hover:text-ink"
             >
-              All {NEIGHBORHOODS.length} areas →
+              {t("allAreas", { count: NEIGHBORHOODS.length })} →
             </Link>
           </div>
         </section>
@@ -244,7 +264,7 @@ export default async function HomePage({
           <div className="mx-auto w-full max-w-6xl px-6 py-20 md:py-24">
             <Reveal>
               <p className="font-mono text-[11px] tracking-[0.18em] text-muted uppercase">
-                Guides
+                {tNav("guides")}
               </p>
               <h2 className="mt-3 max-w-2xl font-display text-3xl font-medium leading-tight text-ink sm:text-4xl">
                 {t("guidesHeading")}
@@ -265,7 +285,7 @@ export default async function HomePage({
                     </h3>
                     <p className="text-sm leading-relaxed text-secondary">{g.excerpt}</p>
                     <span className="mt-auto pt-2 font-mono text-[10px] tracking-[0.14em] text-muted uppercase">
-                      Read the guide →
+                      {t("readGuide")} →
                     </span>
                   </Link>
                 </Reveal>
@@ -282,7 +302,7 @@ export default async function HomePage({
           <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
             <Reveal>
               <p className="font-mono text-[11px] tracking-[0.18em] text-muted uppercase">
-                Local professionals
+                {t("localProfessionals")}
               </p>
               <h2 className="mt-3 font-display text-3xl font-medium leading-tight text-ink sm:text-4xl">
                 {t("leadHeading")}
@@ -308,7 +328,7 @@ export default async function HomePage({
           <div className="mx-auto w-full max-w-3xl px-6 py-20">
             <Reveal>
               <p className="font-mono text-[11px] tracking-[0.18em] text-muted uppercase">
-                Questions
+                {t("questions")}
               </p>
               <h2 className="mt-3 font-display text-3xl font-medium leading-tight text-ink sm:text-4xl">
                 {t("faqHeading")}
@@ -341,17 +361,15 @@ export default async function HomePage({
         <section className="mx-auto w-full max-w-6xl px-6 py-16">
           <div className="rounded-xl border border-line bg-surface p-6">
             <p className="font-mono text-[10px] tracking-[0.18em] text-muted uppercase">
-              Methodology
+              {t("methodologyEyebrow")}
             </p>
             <p className="mt-2 max-w-3xl text-sm leading-relaxed text-secondary">
-              Every panel names its dataset and the date it was last updated. If
-              a source is unreachable, the panel says so and links to the
-              official record instead of showing an estimate. Read the full{" "}
+              {t("methodologyBody")}{" "}
               <Link
                 href="/methodology"
                 className="text-river underline decoration-river/30 underline-offset-2 hover:text-ink"
               >
-                methodology and sources
+                {t("methodologyLink")}
               </Link>
               .
             </p>
