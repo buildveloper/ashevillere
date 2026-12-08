@@ -98,3 +98,33 @@ describe("propertyTitle", () => {
     );
   });
 });
+
+/**
+ * Guard against a regression that a pure-function test cannot see.
+ *
+ * The property page's generateMetadata() and its component both decide
+ * indexability, each from a live lookup. If those two call sites resolve the
+ * lookup independently, one request performs two lookups that can disagree:
+ * metadata sees all four panels succeed and emits an indexable page while the
+ * body renders an UNAVAILABLE panel. That shipped once — the page was live,
+ * incomplete, and had no noindex.
+ *
+ * The fix is that loadProperty() is wrapped in React's cache(), so a request
+ * resolves it once. This asserts the wrapper stays in place.
+ */
+describe("property page lookup deduplication", () => {
+  it("wraps loadProperty in React cache() so metadata and body agree", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const source = readFileSync(
+      join(process.cwd(), "app/[locale]/property/[slug]/page.tsx"),
+      "utf8"
+    );
+
+    expect(source).toMatch(/const loadProperty = cache\(/);
+    expect(source).toMatch(/import \{ cache \} from "react"/);
+    // Both call sites must exist — this is why dedupe is required.
+    const calls = source.match(/await loadProperty\(/g) ?? [];
+    expect(calls.length).toBe(2);
+  });
+});

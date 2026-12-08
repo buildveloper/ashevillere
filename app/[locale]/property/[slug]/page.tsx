@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import { setRequestLocale } from "next-intl/server";
 import Link from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -85,8 +86,16 @@ const SPECS: PanelSpec[] = [
  * Both steps can fail on their own; neither is allowed to throw out of the
  * page. A null result means the lookup never ran, which the gate treats as
  * "not indexable" and the renderer treats as an honest unavailable state.
+ *
+ * Wrapped in React's cache(): generateMetadata() and the page component both
+ * need this, and without deduplication each request would run the lookup
+ * twice. Those two passes can land differently — one seeing all four panels
+ * resolve and emitting an indexable page while the other renders an
+ * unavailable panel — which is precisely how an incomplete page could get
+ * published. One resolution per request means the metadata and the body can
+ * never disagree about what the gate decided.
  */
-async function loadProperty(address: string) {
+const loadProperty = cache(async (address: string) => {
   const geocode = await geocodeAddress(address);
   if (geocode.status !== "in-scope" || !geocode.latitude || !geocode.longitude) {
     return { geocode, result: null as LookupResult | null };
@@ -104,7 +113,7 @@ async function loadProperty(address: string) {
     result = null;
   }
   return { geocode, result };
-}
+});
 
 export async function generateMetadata({
   params,
