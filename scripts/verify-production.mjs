@@ -97,15 +97,117 @@ check("robots disallows /go/", robots.includes("/go/"));
 
 console.log("\n=== RETIRED PRO ===\n");
 
-for (const path of ["/pro", "/pro/dashboard", "/es/pro"]) {
+for (const path of [
+  "/pro",
+  "/pro/dashboard",
+  "/pro/a/b",
+  "/es/pro",
+  "/es/pro/dashboard",
+  "/es/pro/a",
+]) {
   const res = await fetch(`${BASE}${path}`, { redirect: "manual" });
   const loc = res.headers.get("location") ?? "";
   check(
-    `${path} redirects permanently`,
+    `${path} redirects permanently in one hop`,
     res.status === 308 && loc.includes("methodology"),
     `${res.status} -> ${loc.replace(BASE, "")}`
   );
 }
+
+console.log("\n=== LEGACY REDIRECTS ===\n");
+
+const LEGACY_REDIRECTS = [
+  ["/blog/best-neighborhoods-for-families-2026", "/guides/best-neighborhoods-families"],
+  ["/blog/new-short-term-rental-rules-explained", "/guides/str-rules-city-vs-county"],
+  ["/blog/relocating-to-asheville-complete-checklist", "/guides/moving-to-asheville"],
+  ["/blog/asheville-market-report-q2-2026", "/guides/asheville-market-overview"],
+  ["/blog/hidden-gems-river-arts-district", "/neighborhoods/river-arts-district"],
+  ["/blog/asheville-real-estate-investing-guide", "/guides/best-neighborhoods-investors"],
+  ["/blog/post-helene-recovery-market-impact", "/guides/buying-after-helene"],
+  ["/neighborhoods/downtown", "/neighborhoods/downtown-asheville"],
+  ["/neighborhoods/river-arts", "/neighborhoods/river-arts-district"],
+  ["/str-insights", "/guides/str-rules-city-vs-county"],
+  ["/market-reports", "/guides/asheville-market-overview"],
+  ["/submit-listing", "/partnership"],
+];
+
+for (const [from, to] of LEGACY_REDIRECTS) {
+  const res = await fetch(`${BASE}${from}`, { redirect: "manual" });
+  const loc = res.headers.get("location") ?? "";
+  const locationPath = loc.replace(BASE, "").split("?")[0];
+  check(
+    `${from} redirects permanently to ${to}`,
+    res.status === 308 && locationPath === to,
+    `${res.status} -> ${locationPath || "(empty)"}`
+  );
+}
+
+const legacyQuery = await fetch(
+  `${BASE}/str-insights?neighborhood=north-asheville`,
+  { redirect: "manual" }
+);
+const legacyQueryLoc = legacyQuery.headers.get("location") ?? "";
+check(
+  "legacy redirect preserves the query string",
+  legacyQuery.status === 308 &&
+    legacyQueryLoc.startsWith(
+      "/guides/str-rules-city-vs-county?neighborhood=north-asheville"
+    ),
+  `${legacyQuery.status} -> ${legacyQueryLoc}`
+);
+
+console.log("\n=== SITEMAP CRAWLER CHECKS ===\n");
+
+const sitemapForCrawl = await fetch(`${BASE}/sitemap.xml`);
+const sitemapForCrawlBody = await sitemapForCrawl.text();
+const crawlUrls = [
+  ...sitemapForCrawlBody.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g),
+].map((match) => match[1]);
+check(
+  "sitemap exposes crawlable URLs",
+  crawlUrls.length > 0,
+  `${crawlUrls.length} urls`
+);
+
+const GOOGLEBOT_UA =
+  "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
+
+async function checkSitemapForCrawler(label, extraHeaders) {
+  let redirects = 0;
+  let failures = 0;
+  let firstProblem = "";
+  for (const url of crawlUrls) {
+    const res = await fetch(url, {
+      redirect: "manual",
+      headers: {
+        "user-agent": GOOGLEBOT_UA,
+        "cache-control": "no-cache",
+        ...extraHeaders,
+      },
+    });
+    if (res.status >= 300 && res.status < 400) {
+      redirects++;
+      if (!firstProblem) {
+        firstProblem = `${url} -> ${res.status} ${res.headers.get("location") ?? ""}`;
+      }
+    } else if (res.status !== 200) {
+      failures++;
+      if (!firstProblem) firstProblem = `${url} -> ${res.status}`;
+    }
+  }
+  check(
+    `every sitemap URL is a direct 200 for Googlebot (${label})`,
+    redirects === 0 && failures === 0,
+    `${redirects} redirects, ${failures} non-200 of ${crawlUrls.length}${
+      firstProblem ? `; first: ${firstProblem}` : ""
+    }`
+  );
+}
+
+await checkSitemapForCrawler("no Accept-Language", {});
+await checkSitemapForCrawler("Accept-Language: es-MX", {
+  "accept-language": "es-MX,es;q=0.9,en;q=0.5",
+});
 
 console.log("\n=== NO FABRICATED CONTENT ===\n");
 

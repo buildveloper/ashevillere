@@ -25,6 +25,14 @@ const LOCALE_COOKIE = "NEXT_LOCALE";
 
 const handleI18nRouting = createMiddleware(routing);
 
+// Crawlers must never be redirected by cookie or Accept-Language state. The
+// proxy's own decision skips them, and this no-detection instance guarantees
+// next-intl cannot issue a second, independent locale redirect for them.
+const handleI18nRoutingForBots = createMiddleware({
+  ...routing,
+  localeDetection: false,
+});
+
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
@@ -45,7 +53,9 @@ export function proxy(req: NextRequest) {
   });
 
   if (!decision.redirectToSpanish) {
-    return handleI18nRouting(req);
+    return decision.reason === "bot"
+      ? handleI18nRoutingForBots(req)
+      : handleI18nRouting(req);
   }
 
   const url = req.nextUrl.clone();

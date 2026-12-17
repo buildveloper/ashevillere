@@ -225,6 +225,20 @@ A page whose live data degrades removes itself from the index on its next revali
 
 ---
 
+## Redirects
+
+All redirect rules live in `lib/redirects.ts` and are returned by `next.config.ts`.
+
+- Every rule points straight at a final page that returns 200 in one hop. Never point an old URL at another redirecting URL — that is how Search Console ends up reporting "Redirect error".
+- The retired Pro tier is matched as a wildcard: `/pro` and every `/pro/*` subpath redirect to `/methodology` (and `/es/pro/*` to `/es/methodology`).
+- Pre-rebuild URLs with a genuine current equivalent are in `LEGACY_REDIRECTS`. Removed pages with no replacement are left as 404s on purpose; do not redirect them to an unrelated page, which would create a soft 404.
+- `www.ashevillere.com` 308s to the apex host.
+- `localePrefix: "as-needed"` must not change. Crawlers skip locale-based redirects; they reach the Spanish tree only through explicit `/es` URLs and hreflang.
+
+When Search Console reports a redirect error, pull the affected URL from Page indexing → Redirect error, trace it with `curl.exe -sSIL --max-redirs 10` under a Googlebot user agent and no Accept-Language header, compare it with the four documented triggers (loop, chain too long, over-long URL, bad/empty URL), then validate the fix in Search Console after deploy.
+
+---
+
 ## The Agensi skill package
 
 `ashevillere-property-truth/` is a standalone agent skill published on Agensi. `ashevillere-property-truth.zip` is the upload artifact (single top-level folder, `SKILL.md` at its root).

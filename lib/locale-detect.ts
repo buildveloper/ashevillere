@@ -140,7 +140,15 @@ export function decideLocale(input: LocaleDecisionInput): LocaleDecision {
   return { redirectToSpanish: false, reason: "default" };
 }
 
-/** Build the Spanish equivalent of an unprefixed pathname. */
+/**
+ * Build the Spanish equivalent of an unprefixed pathname.
+ *
+ * `/en` is the default locale's optional prefix (localePrefix: "as-needed").
+ * It is stripped rather than nested, so `/en/guides` becomes `/es/guides` and
+ * not the non-existent `/es/en/guides`.
+ */
 export function spanishPathname(pathname: string): string {
-  return pathname === "/" ? "/es" : `/es${pathname}`;
+  if (pathname === "/" || pathname === "/en") return "/es";
+  if (pathname.startsWith("/en/")) return `/es${pathname.slice(3)}`;
+  return `/es${pathname}`;
 }

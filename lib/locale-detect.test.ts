@@ -81,6 +81,11 @@ describe("spanishPathname", () => {
       "/es/neighborhoods/west-asheville"
     );
   });
+
+  it("strips the default-locale prefix instead of nesting it", () => {
+    expect(spanishPathname("/en")).toBe("/es");
+    expect(spanishPathname("/en/guides")).toBe("/es/guides");
+  });
 });
 
 const base: LocaleDecisionInput = {
